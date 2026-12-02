@@ -412,6 +412,147 @@ function lightMode(){
  document.body.style.color="#111";
 }
 </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithRedirect,
+  getRedirectResult,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  push,
+  set,
+  query,
+  limitToLast,
+  onValue
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSy7A7D1XWAXMZcDJS3f6YA6HSOxtg5jAEs8",
+  authDomain: "one-life-chat.firebaseapp.com",
+  databaseURL: "https://one-life-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "one-life-chat",
+  storageBucket: "one-life-chat.firebasestorage.app",
+  messagingSenderId: "667396019991",
+  appId: "1:667396019991:web:c0fff3c2dfca7908d6c952"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const provider = new GoogleAuthProvider();
+
+let currentUser = null;
+let stopChatListener = null;
+
+getRedirectResult(auth).catch(error => {
+  console.error("Login error:", error);
+  alert("Login में समस्या: " + error.message);
+});
+
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+
+  const status = document.getElementById("authStatus");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const sendBtn = document.getElementById("chatSendBtn");
+
+  if (status) {
+    status.textContent = user
+      ? "लॉगिन: " + (user.displayName || user.email)
+      : "अभी लॉगिन नहीं है";
+  }
+
+  if (loginBtn) loginBtn.style.display = user ? "none" : "block";
+  if (logoutBtn) logoutBtn.style.display = user ? "block" : "none";
+  if (sendBtn) sendBtn.style.display = user ? "block" : "none";
+
+  if (stopChatListener) {
+    stopChatListener();
+    stopChatListener = null;
+  }
+
+  if (user) startOneLifeChat();
+});
+
+window.oneLifeLogin = function () {
+  signInWithRedirect(auth, provider).catch(error => {
+    alert("लॉगिन नहीं हुआ: " + error.message);
+  });
+};
+
+window.oneLifeLogout = function () {
+  signOut(auth).catch(error => {
+    alert("Logout में समस्या: " + error.message);
+  });
+};
+
+function startOneLifeChat() {
+  const chatBox = document.getElementById("chatBox");
+  if (!chatBox || !currentUser) return;
+
+  const messagesQuery = query(ref(db, "messages"), limitToLast(50));
+
+  stopChatListener = onValue(messagesQuery, snapshot => {
+    chatBox.innerHTML = "";
+
+    snapshot.forEach(child => {
+      const msg = child.val();
+      const item = document.createElement("div");
+      item.className = "task";
+      item.textContent =
+        (msg.name || "User") + ": " + (msg.text || "");
+      chatBox.appendChild(item);
+    });
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }, error => {
+    chatBox.textContent = "चैट लोड नहीं हुई: " + error.message;
+  });
+}
+
+window.oneLifeSendMessage = async function () {
+  if (!currentUser) {
+    alert("पहले Google से Login करें।");
+    return;
+  }
+
+  const input = document.getElementById("chatMessage");
+  const message = input ? input.value.trim() : "";
+
+  if (!message) {
+    alert("पहले मैसेज लिखें।");
+    return;
+  }
+
+  if (message.length > 1000) {
+    alert("मैसेज 1000 अक्षरों से छोटा रखें।");
+    return;
+  }
+
+  try {
+    const newMessage = push(ref(db, "messages"));
+
+    await set(newMessage, {
+      uid: currentUser.uid,
+      name: currentUser.displayName || "ONE LIFE User",
+      text: message,
+      time: Date.now()
+    });
+
+    input.value = "";
+  } catch (error) {
+    alert("मैसेज नहीं भेजा गया: " + error.message);
+  }
+};
+</script>
 </body>
 </html> 
