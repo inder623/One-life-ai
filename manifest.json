@@ -1,1 +1,19 @@
-
+{
+  "name": "ONE LIFE AI Assistant",
+  "short_name": "ONE LIFE",
+  "description": "Your Personal AI Assistant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101b3d",
+  "theme_color": "#1769ff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
