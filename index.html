@@ -2,8 +2,357 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<
-#panel{
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1769ff">
+<meta name="description" content="ONE LIFE - Your Personal AI Assistant">
+<title>ONE LIFE - AI Assistant</title>
+
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101b3d;
+ color:white;
+ transition:.3s;
+}
+header{
+ padding:22px 15px;
+ text-align:center;
+ background:linear-gradient(135deg,#1769ff,#762bdb);
+ border-radius:0 0 25px 25px;
+}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0}
+.container{padding:17px}
+.welcome{
  background:#1c2b52;
  padding:18px;
- 
+ border-radius:16px;
+ margin-bottom:18px;
+}
+.install{
+ width:100%;
+ padding:14px;
+ background:#14b86c;
+ color:white;
+ border:0;
+ border-radius:12px;
+ font-size:16px;
+ font-weight:bold;
+ margin-bottom:18px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:13px;
+}
+.item{
+ background:#1c2b52;
+ border:1px solid #34466e;
+ border-radius:15px;
+ padding:20px 8px;
+ text-align:center;
+ cursor:pointer;
+}
+.item span{font-size:32px}
+.item h3{font-size:15px;margin:10px 0 0}
+#panel{
+ display:none;
+ background:#1c2b52;
+ padding:17px;
+ margin-top:20px;
+ border-radius:15px;
+}
+input,textarea,select{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
+}
+.action{
+ padding:12px 18px;
+ background:#2875ff;
+ border:0;
+ color:white;
+ border-radius:9px;
+ margin:5px 0;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#aab8d5;
+}
+.task{
+ padding:8px;
+ border-bottom:1px solid #405071;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌐 ONE LIFE</h1>
+<p>Your Personal AI Assistant</p>
+</header>
+
+<div class="container">
+
+<div class="welcome">
+<h2>नमस्ते! 👋</h2>
+<p>आपकी जिंदगी को आसान बनाने वाला आपका अपना सहायक।</p>
+</div>
+
+<button class="install" id="installBtn" hidden>
+📲 Install ONE LIFE
+</button>
+
+<div class="grid">
+
+<div class="item" onclick="openTool('AI Chat')">
+<span>🤖</span><h3>AI Chat</h3>
+</div>
+
+<div class="item" onclick="openTool('Voice')">
+<span>🎙️</span><h3>Voice Assistant</h3>
+</div>
+
+<div class="item" onclick="openTool('AI Camera')">
+<span>📷</span><h3>AI Camera</h3>
+</div>
+
+<div class="item" onclick="openTool('Translate')">
+<span>🌍</span><h3>Translate</h3>
+</div>
+
+<div class="item" onclick="openTool('My Tasks')">
+<span>📝</span><h3>My Tasks</h3>
+</div>
+
+<div class="item" onclick="openTool('Safety Guard')">
+<span>🛡️</span><h3>Safety Guard</h3>
+</div>
+
+<div class="item" onclick="openTool('Documents')">
+<span>📄</span><h3>Documents</h3>
+</div>
+
+<div class="item" onclick="openTool('Settings')">
+<span>⚙️</span><h3>Settings</h3>
+</div>
+
+</div>
+
+<div id="panel">
+<h2 id="toolTitle"></h2>
+<div id="toolContent"></div>
+<button class="action" onclick="closeTool()">⬅ वापस जाएँ</button>
+</div>
+
+</div>
+
+<footer>
+ONE LIFE AI Assistant<br>
+Version 1.1
+</footer>
+
+<script>
+let installPrompt = null;
+
+const installBtn = document.getElementById("installBtn");
+
+window.addEventListener("beforeinstallprompt", function(event){
+ event.preventDefault();
+ installPrompt = event;
+ installBtn.hidden = false;
+});
+
+installBtn.addEventListener("click", async function(){
+ if(!installPrompt){
+  alert("Chrome के मेनू में जाकर Add to Home screen चुनें।");
+  return;
+ }
+ installPrompt.prompt();
+ const result = await installPrompt.userChoice;
+ if(result.outcome === "accepted"){
+  installBtn.hidden = true;
+ }
+ installPrompt = null;
+});
+
+window.addEventListener("appinstalled", function(){
+ installBtn.hidden = true;
+ alert("ONE LIFE सफलतापूर्वक Install हो गई!");
+});
+
+if("serviceWorker" in navigator){
+ window.addEventListener("load", function(){
+  navigator.serviceWorker.register("/service-worker.js")
+  .then(function(){
+   console.log("ONE LIFE Service Worker Ready");
+  })
+  .catch(function(error){
+   console.log("Service Worker Error:",error);
+  });
+ });
+}
+
+function openTool(name){
+ document.getElementById("panel").style.display="block";
+ document.getElementById("toolTitle").innerText=name;
+
+ let content="";
+
+ if(name==="AI Chat"){
+ content=`
+ <p>अपना सवाल लिखें:</p>
+ <input id="chatInput" placeholder="यहाँ सवाल लिखें">
+ <button class="action" onclick="alert('AI Chat को असली AI सेवा से जोड़ना बाकी है।')">Send</button>
+ `;
+ }
+
+ else if(name==="Voice"){
+ content=`
+ <p>बोलने के लिए बटन दबाएँ:</p>
+ <button class="action" onclick="startVoice()">🎙️ बोलें</button>
+ <p id="voiceResult"></p>
+ `;
+ }
+
+ else if(name==="Translate"){
+ content=`
+ <textarea id="translateText" placeholder="अनुवाद के लिए लिखें"></textarea>
+ <select id="language">
+ <option value="en">English</option>
+ <option value="hi">Hindi</option>
+ <option value="pa">Punjabi</option>
+ </select>
+ <button class="action" onclick="alert('Translate सेवा जोड़ना बाकी है।')">Translate</button>
+ `;
+ }
+
+ else if(name==="AI Camera"){
+ content=`
+ <p>फोटो चुनें:</p>
+ <input type="file" accept="image/*" capture="environment">
+ <p>AI फोटो पहचान सेवा अभी जोड़नी बाकी है।</p>
+ `;
+ }
+
+ else if(name==="My Tasks"){
+ content=`
+ <input id="taskInput" placeholder="अपना काम लिखें">
+ <button class="action" onclick="addTask()">काम जोड़ें</button>
+ <div id="taskList"></div>
+ `;
+ showTasks();
+ }
+
+ else if(name==="Safety Guard"){
+ content=`
+ <h3>🛡️ सुरक्षा सलाह</h3>
+ <p>अपना OTP, पासवर्ड और बैंक PIN किसी के साथ साझा न करें।</p>
+ <p>अनजान लिंक पर क्लिक न करें।</p>
+ `;
+ }
+
+ else if(name==="Documents"){
+ content=`
+ <p>अपनी फाइल चुनें:</p>
+ <input type="file">
+ `;
+ }
+
+ else if(name==="Settings"){
+ content=`
+ <p>ऐप की थीम बदलें:</p>
+ <button class="action" onclick="darkMode()">Dark Mode</button>
+ <button class="action" onclick="lightMode()">Light Mode</button>
+ `;
+ }
+
+ document.getElementById("toolContent").innerHTML=content;
+ document.getElementById("panel").scrollIntoView({behavior:"smooth"});
+}
+
+function closeTool(){
+ document.getElementById("panel").style.display="none";
+}
+
+function addTask(){
+ let input=document.getElementById("taskInput");
+ if(!input.value.trim())return;
+
+ let tasks=JSON.parse(localStorage.getItem("oneLifeTasks")||"[]");
+ tasks.push(input.value.trim());
+ localStorage.setItem("oneLifeTasks",JSON.stringify(tasks));
+ input.value="";
+ showTasks();
+}
+
+function showTasks(){
+ let list=document.getElementById("taskList");
+ if(!list)return;
+
+ let tasks=JSON.parse(localStorage.getItem("oneLifeTasks")||"[]");
+ list.innerHTML="";
+
+ tasks.forEach(function(task,index){
+  let div=document.createElement("div");
+  div.className="task";
+  div.textContent=task+" ";
+  let btn=document.createElement("button");
+  btn.className="action";
+  btn.textContent="हटाएँ";
+  btn.onclick=function(){
+   tasks.splice(index,1);
+   localStorage.setItem("oneLifeTasks",JSON.stringify(tasks));
+   showTasks();
+  };
+  div.appendChild(btn);
+  list.appendChild(div);
+ });
+}
+
+function startVoice(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("आपके ब्राउज़र में Voice सुविधा उपलब्ध नहीं है।");
+  return;
+ }
+
+ let recognition=new SpeechRecognition();
+ recognition.lang="hi-IN";
+
+ recognition.onresult=function(event){
+  document.getElementById("voiceResult").innerText=
+  event.results[0][0].transcript;
+ };
+
+ recognition.onerror=function(){
+  alert("माइक्रोफोन की अनुमति और इंटरनेट कनेक्शन जाँचें।");
+ };
+
+ recognition.start();
+}
+
+function darkMode(){
+ document.body.style.background="#101b3d";
+ document.body.style.color="white";
+}
+
+function lightMode(){
+ document.body.style.background="#f0f3fa";
+ document.body.style.color="#111";
+}
+</script>
+
+</body>
+</html>
