@@ -241,18 +241,18 @@ function openTool(name){
  <button class="action" onclick="alert('AI सेवा जोड़ना बाकी है।')">Send</button>
  <p class="small">AI सेवा कनेक्ट होने पर जवाब मिलेंगे।</p>`;
  }
-
- else if(name==="Live Chat"){
+else if(name==="Live Chat"){
  content.innerHTML=`
- <p>ONE LIFE Live Chat</p>
- <input id="chatUser" placeholder="यूज़र ID या संपर्क">
- <textarea id="message" placeholder="अपना मैसेज लिखें"></textarea>
- <button class="action" onclick="alert('Live Chat सर्वर अभी जोड़ना बाकी है।')">मैसेज भेजें</button>
- <p class="small">अभी यह चैट स्क्रीन है। दूसरे यूज़र को मैसेज भेजने के लिए सुरक्षित रियल-टाइम सर्वर और यूज़र अकाउंट चाहिए।</p>`;
- }
-
- else if(name==="Video Call"){
- content.innerHTML=`
+ <h3>💬 ONE LIFE Live Chat</h3>
+ <p id="authStatus">लॉगिन की जानकारी लोड हो रही है...</p>
+ <button id="loginBtn" class="action" onclick="oneLifeLogin()">Google से Login करें</button>
+ <button id="logoutBtn" class="action" style="display:none" onclick="oneLifeLogout()">Logout</button>
+ <div id="chatBox" style="height:250px;overflow-y:auto;padding:10px;border:1px solid #888;margin:10px 0;">चैट लोड हो रही है...</div>
+ <textarea id="chatMessage" placeholder="अपना मैसेज लिखें"></textarea>
+ <button id="chatSendBtn" class="action" style="display:none" onclick="oneLifeSendMessage()">मैसेज भेजें</button>
+ <p class="small">यह साझा चैट रूम है। लॉगिन किए हुए यूज़र एक-दूसरे के मैसेज देख सकते हैं।</p>`;
+ if(window.oneLifeOpenChat) window.oneLifeOpenChat();
+}
  <p>📹 ONE LIFE Video Call</p>
  <input id="videoUser" placeholder="सामने वाले यूज़र की ID">
  <button class="action" onclick="alert('Video Calling के लिए WebRTC और Signaling Server जोड़ना बाकी है।')">वीडियो कॉल शुरू करें</button>
