@@ -243,6 +243,8 @@ function openTool(name){
  }
 else if(name==="Live Chat"){
  content.innerHTML=`
+ <h3>💬 ONE else if(name==="Live Chat"){
+ content.innerHTML=`
  <h3>💬 ONE LIFE Live Chat</h3>
  <p id="authStatus">लॉगिन की जानकारी लोड हो रही है...</p>
  <button id="loginBtn" class="action" onclick="oneLifeLogin()">Google से Login करें</button>
@@ -251,15 +253,19 @@ else if(name==="Live Chat"){
  <textarea id="chatMessage" placeholder="अपना मैसेज लिखें"></textarea>
  <button id="chatSendBtn" class="action" style="display:none" onclick="oneLifeSendMessage()">मैसेज भेजें</button>
  <p class="small">यह साझा चैट रूम है। लॉगिन किए हुए यूज़र एक-दूसरे के मैसेज देख सकते हैं।</p>`;
+
  if(window.oneLifeOpenChat) window.oneLifeOpenChat();
 }
+
+else if(name==="Video Call"){
+ content.innerHTML=`
  <p>📹 ONE LIFE Video Call</p>
  <input id="videoUser" placeholder="सामने वाले यूज़र की ID">
  <button class="action" onclick="alert('Video Calling के लिए WebRTC और Signaling Server जोड़ना बाकी है।')">वीडियो कॉल शुरू करें</button>
  <p class="small">असली इंटरनेट वीडियो कॉल के लिए दोनों यूज़र और कॉल सर्वर का जुड़ना जरूरी है।</p>`;
- }
+}
 
- else if(name==="Voice Call"){
+else if(name==="Voice Call"){ 
  content.innerHTML=`
  <p>📞 ONE LIFE Voice Call</p>
  <input id="voiceUser" placeholder="सामने वाले यूज़र की ID">
