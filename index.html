@@ -8,7 +8,50 @@
 <title>ONE LIFE AI Assistant</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+/* ONE LIFE AI CHAT */
+window.oneLifeAskAI = async function () {
+  const input = document.getElementById("aiQuestion");
+  const answerBox = document.getElementById("aiAnswer");
 
+  if (!input || !answerBox) {
+    alert("AI Chat स्क्रीन नहीं मिली।");
+    return;
+  }
+
+  const message = input.value.trim();
+
+  if (!message) {
+    alert("पहले अपना सवाल लिखें।");
+    return;
+  }
+
+  answerBox.innerText = "🤖 AI जवाब तैयार कर रहा है...";
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI सेवा में समस्या है।");
+    }
+
+    answerBox.innerText =
+      data.answer || "AI से जवाब नहीं मिला।";
+
+  } catch (error) {
+    answerBox.innerText =
+      "समस्या: " + error.message;
+  }
+};
 <style>
 *{box-sizing:border-box}
 body{
