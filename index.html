@@ -557,10 +557,27 @@ window.oneLifeSendMessage = async function () {
     alert("मैसेज नहीं भेजा गया: " + error.message);
   }
 };
-
 window.oneLifeOpenChat = function () {
-  if (currentUser) startOneLifeChat();
+  const status = document.getElementById("authStatus");
+  const loginBtn = document.getElementById("loginBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+  const sendBtn = document.getElementById("chatSendBtn");
+
+  if (status) {
+    status.textContent = currentUser
+      ? "लॉगिन: " + (currentUser.displayName || currentUser.email)
+      : "अभी लॉगिन नहीं है";
+  }
+
+  if (loginBtn) loginBtn.style.display = currentUser ? "none" : "block";
+  if (logoutBtn) logoutBtn.style.display = currentUser ? "block" : "none";
+  if (sendBtn) sendBtn.style.display = currentUser ? "block" : "none";
+
+  if (currentUser) {
+    startOneLifeChat();
+  }
 };
+
 </script>
 </body>
 </html>
