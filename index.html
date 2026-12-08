@@ -695,7 +695,7 @@ window.oneLifeTranslate = async function () {
   result.innerText = "🌍 अनुवाद हो रहा है...";
 
   try {
-    const response = await fetch("/api/translate", {
+    const response = await fetch("/translate", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
