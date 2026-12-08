@@ -284,6 +284,7 @@ else if(name==="Voice Call"){
  
 
 
+
 else if(name==="SOS"){
  content.innerHTML=`
  <div style="text-align:center;padding:15px;">
@@ -313,12 +314,32 @@ else if(name==="SOS"){
      📍 GPS लोकेशन पता करें
    </button>
 
-   <div id="sosLocationResult"
-        style="margin-top:15px;">
+   <div id="sosLocationResult" style="margin-top:15px;">
      लोकेशन अभी प्राप्त नहीं हुई है।
    </div>
 
    <div id="sosNearbyLinks"></div>
+
+   <hr>
+
+   <h3>❤️ परिवार के Emergency Contacts</h3>
+   <p>अपने 3 भरोसेमंद लोगों के नंबर दर्ज करें।</p>
+
+   <input id="sosName1" placeholder="पहले व्यक्ति का नाम">
+   <input id="sosPhone1" type="tel" placeholder="मोबाइल नंबर">
+
+   <input id="sosName2" placeholder="दूसरे व्यक्ति का नाम">
+   <input id="sosPhone2" type="tel" placeholder="मोबाइल नंबर">
+
+   <input id="sosName3" placeholder="तीसरे व्यक्ति का नाम">
+   <input id="sosPhone3" type="tel" placeholder="मोबाइल नंबर">
+
+   <button class="action"
+     onclick="window.saveSOSContacts()">
+     💾 नंबर सेव करें
+   </button>
+
+   <p id="sosContactStatus" class="small"></p>
 
    <p id="sosStatus" class="small">
      भारत का आपातकालीन नंबर 112 है।
