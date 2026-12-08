@@ -281,13 +281,34 @@ else if(name==="Voice Call"){
  <p class="small">यह आपके फोन का सामान्य डायलर खोलेगा। SIM ऑपरेटर के चार्ज लागू होंगे।</p>`;
  }
 
- else if(name==="SOS"){
+ 
+else if(name==="SOS"){
  content.innerHTML=`
- <h3>🆘 Emergency Help</h3>
- <p>भारत में आपातकालीन सहायता नंबर 112 है।</p>
- <button class="danger" onclick="sosCall()">112 पर कॉल करें</button>
- <p class="small">बटन दबाने पर फोन का कॉल डायलर खुलेगा। कॉल करने से पहले नंबर जाँच लें।</p>`;
- }
+ <div style="text-align:center;padding:15px;">
+   <h3>🆘 ONE LIFE SOS</h3>
+   <p>आपातकाल में मदद पाने के लिए SOS दबाएँ।</p>
+
+   <div id="sosCountdown"
+        style="font-size:42px;font-weight:bold;margin:20px;">
+     5
+   </div>
+
+   <button class="danger"
+     onclick="window.startSOSCountdown()">
+     🆘 START SOS
+   </button>
+
+   <button class="action"
+     onclick="window.cancelSOSCountdown()">
+     ❌ CANCEL
+   </button>
+
+   <p id="sosStatus" class="small">
+     भारत का आपातकालीन नंबर 112 है।
+   </p>
+ </div>`;
+}
+
 
  else if(name==="Voice Assistant"){
  content.innerHTML=`
@@ -724,6 +745,46 @@ try {
   } catch (error) {
     result.innerText = "समस्या: " + error.message;
   }
+};
+
+window.sosTimer = null;
+
+window.startSOSCountdown = function(){
+  if(window.sosTimer) clearInterval(window.sosTimer);
+
+  let seconds = 5;
+  const display = document.getElementById("sosCountdown");
+  const status = document.getElementById("sosStatus");
+
+  if(!display || !status) return;
+
+  display.innerText = seconds;
+  status.innerText = "🚨 SOS शुरू हो रहा है...";
+
+  window.sosTimer = setInterval(function(){
+    seconds--;
+    display.innerText = seconds;
+
+    if(seconds <= 0){
+      clearInterval(window.sosTimer);
+      window.sosTimer = null;
+      status.innerText = "112 का कॉल डायलर खुल रहा है...";
+      window.location.href = "tel:112";
+    }
+  }, 1000);
+};
+
+window.cancelSOSCountdown = function(){
+  if(window.sosTimer){
+    clearInterval(window.sosTimer);
+    window.sosTimer = null;
+  }
+
+  const display = document.getElementById("sosCountdown");
+  const status = document.getElementById("sosStatus");
+
+  if(display) display.innerText = "5";
+  if(status) status.innerText = "SOS रद्द कर दिया गया।";
 };
 
  </script>
