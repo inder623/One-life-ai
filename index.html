@@ -657,7 +657,14 @@ window.oneLifeAskAI = async function () {
       body: JSON.stringify({ message })
     });
 
-    const data = await response.json();
+    const raw = await response.text();
+
+let data;
+try {
+  data = JSON.parse(raw);
+} catch (e) {
+  throw new Error("सर्वर का जवाब: " + (raw || "खाली जवाब"));
+}
     if (!response.ok) {
       throw new Error(data.error || "AI सेवा में समस्या है।");
     }
