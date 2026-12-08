@@ -295,18 +295,46 @@ else if(name==="Voice Call"){
  <p id="voiceResult"></p>`;
  }
 
- else if(name==="Translate"){
+else if(name==="Translate"){
  content.innerHTML=`
- <textarea id="translateText" placeholder="अनुवाद के लिए लिखें"></textarea>
+ <h3>🌍 ONE LIFE Translator</h3>
+
+ <textarea id="translateText"
+ placeholder="यहाँ अपना टेक्स्ट लिखें..."></textarea>
+
  <select id="language">
- <option value="en">English</option>
- <option value="hi">Hindi</option>
- <option value="pa">Punjabi</option>
- <option value="fr">French</option>
- <option value="es">Spanish</option>
+  <option value="en">English</option>
+  <option value="hi">हिंदी</option>
+  <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+  <option value="ur">اردو (Urdu)</option>
+  <option value="fr">French</option>
+  <option value="es">Spanish</option>
+  <option value="de">German</option>
+  <option value="it">Italian</option>
+  <option value="pt">Portuguese</option>
+  <option value="ru">Russian</option>
+  <option value="ar">Arabic</option>
+  <option value="zh">Chinese</option>
+  <option value="ja">Japanese</option>
+  <option value="ko">Korean</option>
+  <option value="bn">Bengali</option>
+  <option value="ne">Nepali</option>
+  <option value="gu">Gujarati</option>
+  <option value="mr">Marathi</option>
+  <option value="ta">Tamil</option>
+  <option value="te">Telugu</option>
+  <option value="tr">Turkish</option>
  </select>
- <button class="action" onclick="alert('Translation सेवा जोड़ना बाकी है।')">Translate</button>`;
- }
+
+ <button class="action" onclick="window.oneLifeTranslate()">
+  🌐 Translate
+ </button>
+
+ <div id="translateResult">
+  अनुवाद यहाँ दिखाई देगा।
+ </div>`;
+}
+
 
  else if(name==="My Tasks"){
  content.innerHTML=`
