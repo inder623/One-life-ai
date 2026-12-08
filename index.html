@@ -612,7 +612,7 @@ window.oneLifeAskAI = async function () {
       throw new Error(data.error || "AI सेवा में समस्या है।");
     }
 
-    answerBox.innerText = data.answer || "AI से जवाब नहीं मिला।";
+   answerBox.innerText = data.answer || "AI से जवाब नहीं मिला।";
 
   } catch (error) {
     answerBox.innerText = "समस्या: " + error.message;
