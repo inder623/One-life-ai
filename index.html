@@ -345,9 +345,9 @@ else if(name==="SOS"){
      भारत का आपातकालीन नंबर 112 है।
    </p>
  </div>`;
+
+window.loadSOSContacts();
 }
-
-
 
 
  else if(name==="Voice Assistant"){
@@ -906,6 +906,54 @@ window.getSOSLocation = function(){
       maximumAge: 0
     }
   );
+};
+
+window.saveSOSContacts = function(){
+  const contacts = [];
+
+  for(let i = 1; i <= 3; i++){
+    const name = document.getElementById("sosName" + i).value.trim();
+    const phone = document.getElementById("sosPhone" + i).value.trim();
+
+    if(name && phone){
+      const digits = phone.replace(/\D/g, "");
+
+      if(digits.length < 7 || digits.length > 15){
+        document.getElementById("sosContactStatus").innerText =
+          "मोबाइल नंबर सही दर्ज करें।";
+        return;
+      }
+
+      contacts.push({name: name, phone: phone});
+    } else if(name || phone){
+      document.getElementById("sosContactStatus").innerText =
+        "नाम और मोबाइल नंबर दोनों भरें।";
+      return;
+    }
+  }
+
+  if(contacts.length === 0){
+    document.getElementById("sosContactStatus").innerText =
+      "कम से कम एक संपर्क दर्ज करें।";
+    return;
+  }
+
+  localStorage.setItem("oneLifeSOSContacts", JSON.stringify(contacts));
+
+  document.getElementById("sosContactStatus").innerText =
+    "✅ परिवार के संपर्क इस फोन में सेव हो गए।";
+};
+
+window.loadSOSContacts = function(){
+  const contacts = JSON.parse(
+    localStorage.getItem("oneLifeSOSContacts") || "[]"
+  );
+
+  contacts.forEach(function(contact, index){
+    const number = index + 1;
+    document.getElementById("sosName" + number).value = contact.name;
+    document.getElementById("sosPhone" + number).value = contact.phone;
+  });
 };
 
  </script>
