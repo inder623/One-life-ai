@@ -358,23 +358,46 @@ function sosCall(){
  }
 }
 
+
 function startVoice(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+ const result = document.getElementById("voiceResult");
+
  if(!SpeechRecognition){
-  alert("आपके ब्राउज़र में Voice सुविधा उपलब्ध नहीं है।");
+  result.innerText = "आपके Chrome में Voice सुविधा उपलब्ध नहीं है।";
   return;
  }
- let recognition=new SpeechRecognition();
- recognition.lang="hi-IN";
- recognition.onresult=function(event){
-  document.getElementById("voiceResult").innerText=
-  event.results[0][0].transcript;
+
+ const recognition = new SpeechRecognition();
+
+ recognition.lang = "hi-IN";
+ recognition.continuous = false;
+ recognition.interimResults = false;
+
+ result.innerText = "🎙️ सुन रहा हूँ... अब बोलिए।";
+
+ recognition.onresult = function(event){
+  result.innerText = "आपने कहा: " +
+   event.results[0][0].transcript;
  };
- recognition.onerror=function(){
-  alert("माइक्रोफोन अनुमति जाँचें।");
+
+ recognition.onerror = function(event){
+  result.innerText = "Voice Error: " + event.error;
  };
- recognition.start();
+
+ recognition.onend = function(){
+  console.log("Voice बंद हुआ");
+ };
+
+ try{
+  recognition.start();
+ }catch(error){
+  result.innerText = "समस्या: " + error.message;
+ }
 }
+
 
 function addTask(){
  let input=document.getElementById("taskInput");
