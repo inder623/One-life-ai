@@ -658,19 +658,60 @@ window.oneLifeAskAI = async function () {
     });
 
     const data = await response.json();
-
     if (!response.ok) {
       throw new Error(data.error || "AI सेवा में समस्या है।");
     }
-
    answerBox.innerText = data.answer || "AI से जवाब नहीं मिला।";
-
   } catch (error) {
     answerBox.innerText = "समस्या: " + error.message;
   }
 }; 
-</script>
+
+window.oneLifeTranslate = async function () {
+  const input = document.getElementById("translateText");
+  const language = document.getElementById("language");
+  const result = document.getElementById("translateResult");
+
+  if (!input || !language || !result) {
+    alert("Translate स्क्रीन नहीं मिली।");
+    return;
+  }
+
+  const text = input.value.trim();
+  const targetLanguage = language.value;
+
+  if (!text) {
+    alert("पहले अनुवाद के लिए टेक्स्ट लिखें।");
+    return;
+  }
+
+  result.innerText = "🌍 अनुवाद हो रहा है...";
+
+  try {
+    const response = await fetch("/api/translate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        text: text,
+        targetLanguage: targetLanguage
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "अनुवाद में समस्या हुई।");
+    }
+
+    result.innerText = data.answer || "अनुवाद नहीं मिला।";
+
+  } catch (error) {
+    result.innerText = "समस्या: " + error.message;
+  }
+};
+
+ </script>
 </body>
 </html>
-
- 
