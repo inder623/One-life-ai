@@ -828,7 +828,13 @@ window.cancelSOSCountdown = function(){
 };
 
 
+
+/* ==================================
+   ONE LIFE - PROFESSIONAL SOS SYSTEM
+================================== */
+
 window.getSOSLocation = function(){
+
   const result = document.getElementById("sosLocationResult");
   const links = document.getElementById("sosNearbyLinks");
 
@@ -843,7 +849,9 @@ window.getSOSLocation = function(){
   links.innerHTML = "";
 
   navigator.geolocation.getCurrentPosition(
+
     function(position){
+
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
 
@@ -851,144 +859,263 @@ window.getSOSLocation = function(){
         "https://www.google.com/maps?q=" + lat + "," + lon;
 
       result.innerHTML =
-        "✅ लोकेशन मिल गई।<br>" +
+        "✅ GPS लोकेशन मिल गई।<br>" +
         "Latitude: " + lat.toFixed(5) + "<br>" +
         "Longitude: " + lon.toFixed(5);
 
+      /* NEARBY EMERGENCY PLACES */
+
       const places = [
-        ["🚔 नजदीकी पुलिस स्टेशन", "police station"],
-        ["🏥 नजदीकी अस्पताल", "hospital"],
-        ["🚑 एम्बुलेंस सेवा", "ambulance service"],
-        ["🚒 नजदीकी फायर स्टेशन", "fire station"]
+        ["🚔 नजदीकी पुलिस स्टेशन","police station"],
+        ["🏥 नजदीकी अस्पताल","hospital"],
+        ["🚑 एम्बुलेंस सेवा","ambulance service"],
+        ["🚒 नजदीकी फायर स्टेशन","fire station"]
       ];
 
       places.forEach(function(place){
+
         const url =
           "https://www.google.com/maps/search/" +
           encodeURIComponent(place[1]) +
           "/@" + lat + "," + lon + ",14z";
 
-        links.innerHTML +=
-          `<p><a href="${url}" target="_blank" rel="noopener">
-          ${place[0]} खोजें ↗</a></p>`;
+        const p = document.createElement("p");
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = place[0] + " खोजें ↗";
+
+        p.appendChild(a);
+        links.appendChild(p);
       });
 
-      links.innerHTML +=
-        `<p><a href="${mapLink}" target="_blank" rel="noopener">
-        🗺️ मेरी लोकेशन मैप पर देखें</a></p>`;
+      /* MY LOCATION */
 
-      const contacts = JSON.parse(
-        localStorage.getItem("oneLifeSOSContacts") || "[]"
-      );
+      const mapP = document.createElement("p");
+      const mapA = document.createElement("a");
 
-      links.innerHTML += "<hr><h3>❤️ परिवार को SOS भेजें</h3>";
+      mapA.href = mapLink;
+      mapA.target = "_blank";
+      mapA.rel = "noopener";
+      mapA.textContent = "🗺️ मेरी लोकेशन मैप पर देखें";
 
-      if(contacts.length === 0){
-        links.innerHTML +=
-          "<p>पहले परिवार के Emergency Contacts सेव करें।</p>";
+      mapP.appendChild(mapA);
+      links.appendChild(mapP);
+
+      /* FAMILY CONTACTS */
+
+      const heading = document.createElement("h3");
+      heading.textContent = "❤️ परिवार को SOS भेजें";
+      links.appendChild(heading);
+
+      let contacts = [];
+
+      try {
+        contacts = JSON.parse(
+          localStorage.getItem("oneLifeSOSContacts") || "[]"
+        );
+      } catch(e) {
+        contacts = [];
       }
 
-      contacts.forEach(function(contact){
-        const phone = String(contact.phone).replace(/\D/g, "");
-
-        let whatsappPhone = phone;
-
-        if(whatsappPhone.length === 10){
-          whatsappPhone = "91" + whatsappPhone;
-        } else if(whatsappPhone.length === 11 &&
-                  whatsappPhone.startsWith("0")){
-          whatsappPhone = "91" + whatsappPhone.substring(1);
-        }
-
-        const message =
-          "🆘 मुझे मदद की जरूरत है। कृपया मेरी सहायता करें। मेरी वर्तमान लोकेशन: " +
-          mapLink;
-
-        const encodedMessage = encodeURIComponent(message);
-        const safeName = String(contact.name)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-
+      if(!Array.isArray(contacts) || contacts.length === 0){
         links.innerHTML +=
-          `<div style="padding:12px;border:1px solid #888;border-radius:10px;margin:10px 0;">
-            <b>👤 ${safeName}</b>
-            <p>📱 ${phone}</p>
-            <a href="https://wa.me/${whatsappPhone}?text=${encodedMessage}"
-               target="_blank" rel="noopener">
-               🟢 WhatsApp पर SOS भेजें
-            </a>
-            <p>
-              <a href="sms:${phone}?body=${encodedMessage}">
-                💬 SMS से SOS भेजें
-              </a>
-            </p>
-          </div>`;
-      });
-    },
-
-    function(error){
-      result.innerText =
-        "GPS समस्या: " + error.message +
-        " कृपया Location चालू करें और अनुमति दें।";
-    },
-
-    {
-      enableHighAccuracy: true,
-      timeout: 15000,
-      maximumAge: 0
-    }
-  );
-};
-
-
-window.saveSOSContacts = function(){
-  const contacts = [];
-
-  for(let i = 1; i <= 3; i++){
-    const name = document.getElementById("sosName" + i).value.trim();
-    const phone = document.getElementById("sosPhone" + i).value.trim();
-
-    if(name && phone){
-      const digits = phone.replace(/\D/g, "");
-
-      if(digits.length < 7 || digits.length > 15){
-        document.getElementById("sosContactStatus").innerText =
-          "मोबाइल नंबर सही दर्ज करें।";
+          "<p>पहले परिवार के Emergency Contacts सेव करें।</p>";
         return;
       }
 
-      contacts.push({name: name, phone: phone});
+      const message =
+        "🆘 मुझे मदद की जरूरत है। कृपया मेरी सहायता करें। मेरी वर्तमान लोकेशन: " +
+        mapLink;
+
+      const encodedMessage = encodeURIComponent(message);
+
+      contacts.forEach(function(contact){
+
+        const phone = String(contact.phone || "").replace(/\D/g,"");
+
+        if(!phone) return;
+
+        let whatsappPhone = phone;
+
+        if(phone.length === 10){
+          whatsappPhone = "91" + phone;
+        } else if(phone.length === 11 && phone.startsWith("0")){
+          whatsappPhone = "91" + phone.substring(1);
+        }
+
+        const card = document.createElement("div");
+
+        card.style.cssText =
+          "padding:14px;margin:12px 0;" +
+          "border:1px solid #888;border-radius:12px;";
+
+        const name = document.createElement("b");
+        name.textContent = "👤 " + (contact.name || "परिवार सदस्य");
+
+        const number = document.createElement("p");
+        number.textContent = "📱 " + phone;
+
+        const buttonRow = document.createElement("div");
+
+        buttonRow.style.cssText =
+          "display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;";
+
+        /* WHATSAPP BUTTON */
+
+        const wa = document.createElement("a");
+
+        wa.href =
+          "https://wa.me/" + whatsappPhone +
+          "?text=" + encodedMessage;
+
+        wa.target = "_blank";
+        wa.rel = "noopener";
+
+        wa.textContent = "🟢 WhatsApp";
+
+        wa.style.cssText =
+          "flex:1;text-align:center;padding:12px 8px;" +
+          "background:#168849;color:white;" +
+          "border-radius:9px;text-decoration:none;" +
+          "font-weight:bold;";
+
+        /* SMS BUTTON */
+
+        const sms = document.createElement("a");
+
+        sms.href =
+          "sms:" + phone + "?body=" + encodedMessage;
+
+        sms.textContent = "💬 SMS";
+
+        sms.style.cssText =
+          "flex:1;text-align:center;padding:12px 8px;" +
+          "background:#2377C8;color:white;" +
+          "border-radius:9px;text-decoration:none;" +
+          "font-weight:bold;";
+
+        buttonRow.appendChild(wa);
+        buttonRow.appendChild(sms);
+
+        card.appendChild(name);
+        card.appendChild(number);
+        card.appendChild(buttonRow);
+
+        links.appendChild(card);
+
+      });
+
+    },
+
+    function(error){
+
+      result.innerText =
+        "GPS समस्या: " + error.message +
+        " कृपया Location चालू करें और अनुमति दें।";
+
+    },
+
+    {
+      enableHighAccuracy:true,
+      timeout:15000,
+      maximumAge:0
+    }
+
+  );
+
+};
+
+
+/* SAVE FAMILY CONTACTS */
+
+window.saveSOSContacts = function(){
+
+  const contacts = [];
+
+  for(let i = 1; i <= 3; i++){
+
+    const nameEl = document.getElementById("sosName" + i);
+    const phoneEl = document.getElementById("sosPhone" + i);
+
+    if(!nameEl || !phoneEl) continue;
+
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+
+    if(name && phone){
+
+      const digits = phone.replace(/\D/g,"");
+
+      if(digits.length < 7 || digits.length > 15){
+
+        document.getElementById("sosContactStatus").innerText =
+          "मोबाइल नंबर सही दर्ज करें।";
+
+        return;
+      }
+
+      contacts.push({
+        name:name,
+        phone:phone
+      });
+
     } else if(name || phone){
+
       document.getElementById("sosContactStatus").innerText =
         "नाम और मोबाइल नंबर दोनों भरें।";
+
       return;
     }
   }
 
   if(contacts.length === 0){
+
     document.getElementById("sosContactStatus").innerText =
       "कम से कम एक संपर्क दर्ज करें।";
+
     return;
   }
 
-  localStorage.setItem("oneLifeSOSContacts", JSON.stringify(contacts));
+  localStorage.setItem(
+    "oneLifeSOSContacts",
+    JSON.stringify(contacts)
+  );
 
   document.getElementById("sosContactStatus").innerText =
     "✅ परिवार के संपर्क इस फोन में सेव हो गए।";
+
 };
 
-window.loadSOSContacts = function(){
-  const contacts = JSON.parse(
-    localStorage.getItem("oneLifeSOSContacts") || "[]"
-  );
 
-  contacts.forEach(function(contact, index){
+/* LOAD SAVED FAMILY CONTACTS */
+
+window.loadSOSContacts = function(){
+
+  let contacts = [];
+
+  try {
+    contacts = JSON.parse(
+      localStorage.getItem("oneLifeSOSContacts") || "[]"
+    );
+  } catch(e) {
+    contacts = [];
+  }
+
+  contacts.forEach(function(contact,index){
+
     const number = index + 1;
-    document.getElementById("sosName" + number).value = contact.name;
-    document.getElementById("sosPhone" + number).value = contact.phone;
+
+    const nameEl = document.getElementById("sosName" + number);
+    const phoneEl = document.getElementById("sosPhone" + number);
+
+    if(nameEl) nameEl.value = contact.name || "";
+    if(phoneEl) phoneEl.value = contact.phone || "";
+
   });
+
 };
 
  </script>
