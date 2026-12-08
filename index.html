@@ -851,7 +851,27 @@ window.getSOSLocation = function(){
       links.innerHTML +=
         `<p><a href="https://www.google.com/maps?q=${lat},${lon}"
         target="_blank" rel="noopener">🗺️ मेरी लोकेशन मैप पर देखें</a></p>`;
-    },
+    
+      const sosMessage =
+        "🆘 मुझे मदद की जरूरत है। मेरी लोकेशन देखें: " +
+        "https://www.google.com/maps?q=" + lat + "," + lon;
+
+      const encodedMessage = encodeURIComponent(sosMessage);
+
+      links.innerHTML +=
+        `<p>
+          <a href="https://wa.me/?text=${encodedMessage}"
+             target="_blank" rel="noopener">
+             🟢 WhatsApp पर लोकेशन भेजें
+          </a>
+        </p>
+        <p>
+          <a href="sms:?body=${encodedMessage}">
+             💬 SMS से लोकेशन भेजें
+          </a>
+        </p>`;
+
+},
 
     function(error){
       result.innerText =
