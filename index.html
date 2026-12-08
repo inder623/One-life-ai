@@ -806,6 +806,67 @@ window.cancelSOSCountdown = function(){
   if(status) status.innerText = "SOS रद्द कर दिया गया।";
 };
 
+window.getSOSLocation = function(){
+  const result = document.getElementById("sosLocationResult");
+  const links = document.getElementById("sosNearbyLinks");
+
+  if(!result || !links) return;
+
+  if(!navigator.geolocation){
+    result.innerText = "आपके फोन में GPS सुविधा उपलब्ध नहीं है।";
+    return;
+  }
+
+  result.innerText = "📍 आपकी लोकेशन खोजी जा रही है...";
+  links.innerHTML = "";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      result.innerHTML =
+        "✅ लोकेशन मिल गई।<br>" +
+        "Latitude: " + lat.toFixed(5) + "<br>" +
+        "Longitude: " + lon.toFixed(5);
+
+      const places = [
+        ["🚔 नजदीकी पुलिस स्टेशन", "police station"],
+        ["🏥 नजदीकी अस्पताल", "hospital"],
+        ["🚑 एम्बुलेंस सेवा", "ambulance service"],
+        ["🚒 नजदीकी फायर स्टेशन", "fire station"]
+      ];
+
+      places.forEach(function(place){
+        const url =
+          "https://www.google.com/maps/search/" +
+          encodeURIComponent(place[1]) +
+          "/@" + lat + "," + lon + ",14z";
+
+        links.innerHTML +=
+          `<p><a href="${url}" target="_blank" rel="noopener">
+          ${place[0]} खोजें ↗</a></p>`;
+      });
+
+      links.innerHTML +=
+        `<p><a href="https://www.google.com/maps?q=${lat},${lon}"
+        target="_blank" rel="noopener">🗺️ मेरी लोकेशन मैप पर देखें</a></p>`;
+    },
+
+    function(error){
+      result.innerText =
+        "GPS समस्या: " + error.message +
+        " कृपया Location चालू करें और अनुमति दें।";
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+  );
+};
+
  </script>
 </body>
 </html>
