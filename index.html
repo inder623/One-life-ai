@@ -282,11 +282,13 @@ else if(name==="Voice Call"){
  }
 
  
+
+
 else if(name==="SOS"){
  content.innerHTML=`
  <div style="text-align:center;padding:15px;">
    <h3>🆘 ONE LIFE SOS</h3>
-   <p>आपातकाल में मदद पाने के लिए SOS दबाएँ।</p>
+   <p>आपातकाल में सहायता प्राप्त करें</p>
 
    <div id="sosCountdown"
         style="font-size:42px;font-weight:bold;margin:20px;">
@@ -303,11 +305,28 @@ else if(name==="SOS"){
      ❌ CANCEL
    </button>
 
+   <hr>
+
+   <h3>📍 मेरी लोकेशन</h3>
+   <button class="action"
+     onclick="window.getSOSLocation()">
+     📍 GPS लोकेशन पता करें
+   </button>
+
+   <div id="sosLocationResult"
+        style="margin-top:15px;">
+     लोकेशन अभी प्राप्त नहीं हुई है।
+   </div>
+
+   <div id="sosNearbyLinks"></div>
+
    <p id="sosStatus" class="small">
      भारत का आपातकालीन नंबर 112 है।
    </p>
  </div>`;
 }
+
+
 
 
  else if(name==="Voice Assistant"){
