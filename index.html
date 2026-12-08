@@ -827,6 +827,7 @@ window.cancelSOSCountdown = function(){
   if(status) status.innerText = "SOS रद्द कर दिया गया।";
 };
 
+
 window.getSOSLocation = function(){
   const result = document.getElementById("sosLocationResult");
   const links = document.getElementById("sosNearbyLinks");
@@ -834,7 +835,7 @@ window.getSOSLocation = function(){
   if(!result || !links) return;
 
   if(!navigator.geolocation){
-    result.innerText = "आपके फोन में GPS सुविधा उपलब्ध नहीं है।";
+    result.innerText = "आपके फोन में GPS उपलब्ध नहीं है।";
     return;
   }
 
@@ -845,6 +846,9 @@ window.getSOSLocation = function(){
     function(position){
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
+
+      const mapLink =
+        "https://www.google.com/maps?q=" + lat + "," + lon;
 
       result.innerHTML =
         "✅ लोकेशन मिल गई।<br>" +
@@ -870,29 +874,59 @@ window.getSOSLocation = function(){
       });
 
       links.innerHTML +=
-        `<p><a href="https://www.google.com/maps?q=${lat},${lon}"
-        target="_blank" rel="noopener">🗺️ मेरी लोकेशन मैप पर देखें</a></p>`;
-    
-      const sosMessage =
-        "🆘 मुझे मदद की जरूरत है। मेरी लोकेशन देखें: " +
-        "https://www.google.com/maps?q=" + lat + "," + lon;
+        `<p><a href="${mapLink}" target="_blank" rel="noopener">
+        🗺️ मेरी लोकेशन मैप पर देखें</a></p>`;
 
-      const encodedMessage = encodeURIComponent(sosMessage);
+      const contacts = JSON.parse(
+        localStorage.getItem("oneLifeSOSContacts") || "[]"
+      );
 
-      links.innerHTML +=
-        `<p>
-          <a href="https://wa.me/?text=${encodedMessage}"
-             target="_blank" rel="noopener">
-             🟢 WhatsApp पर लोकेशन भेजें
-          </a>
-        </p>
-        <p>
-          <a href="sms:?body=${encodedMessage}">
-             💬 SMS से लोकेशन भेजें
-          </a>
-        </p>`;
+      links.innerHTML += "<hr><h3>❤️ परिवार को SOS भेजें</h3>";
 
-},
+      if(contacts.length === 0){
+        links.innerHTML +=
+          "<p>पहले परिवार के Emergency Contacts सेव करें।</p>";
+      }
+
+      contacts.forEach(function(contact){
+        const phone = String(contact.phone).replace(/\D/g, "");
+
+        let whatsappPhone = phone;
+
+        if(whatsappPhone.length === 10){
+          whatsappPhone = "91" + whatsappPhone;
+        } else if(whatsappPhone.length === 11 &&
+                  whatsappPhone.startsWith("0")){
+          whatsappPhone = "91" + whatsappPhone.substring(1);
+        }
+
+        const message =
+          "🆘 मुझे मदद की जरूरत है। कृपया मेरी सहायता करें। मेरी वर्तमान लोकेशन: " +
+          mapLink;
+
+        const encodedMessage = encodeURIComponent(message);
+        const safeName = String(contact.name)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+        links.innerHTML +=
+          `<div style="padding:12px;border:1px solid #888;border-radius:10px;margin:10px 0;">
+            <b>👤 ${safeName}</b>
+            <p>📱 ${phone}</p>
+            <a href="https://wa.me/${whatsappPhone}?text=${encodedMessage}"
+               target="_blank" rel="noopener">
+               🟢 WhatsApp पर SOS भेजें
+            </a>
+            <p>
+              <a href="sms:${phone}?body=${encodedMessage}">
+                💬 SMS से SOS भेजें
+              </a>
+            </p>
+          </div>`;
+      });
+    },
 
     function(error){
       result.innerText =
@@ -907,6 +941,7 @@ window.getSOSLocation = function(){
     }
   );
 };
+
 
 window.saveSOSContacts = function(){
   const contacts = [];
