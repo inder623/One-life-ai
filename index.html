@@ -448,61 +448,122 @@ else if(name==="Safety Guard"){
  };
 
 
- window.checkSafeLink = function(){
+ 
+window.checkSafeLink = function(){
 
-  const input = document.getElementById("safeLink");
-  const result = document.getElementById("linkResult");
+ const input = document.getElementById("safeLink");
+ const result = document.getElementById("linkResult");
 
-  if(!input || !result) return;
+ if(!input || !result) return;
 
-  const value = input.value.trim();
+ const value = input.value.trim();
 
-  if(!value){
+ if(!value){
    result.innerText = "पहले वेबसाइट लिंक डालें।";
    return;
-  }
+ }
 
-  try{
+ let url;
 
-   const url = new URL(value);
-   const host = url.hostname.toLowerCase();
-   const warnings = [];
+ try {
+   url = new URL(value);
+ } catch(e) {
+   result.innerText =
+     "❌ गलत लिंक। उदाहरण: https://example.com";
+   return;
+ }
 
-   if(url.protocol !== "https:"){
-    warnings.push("HTTPS सुरक्षित कनेक्शन नहीं है।");
+ const host = url.hostname.toLowerCase();
+ const warnings = [];
+ const checks = [];
+
+ // HTTPS CHECK
+ if(url.protocol !== "https:"){
+   warnings.push("⚠️ HTTPS नहीं है।");
+ } else {
+   checks.push("HTTPS कनेक्शन इस्तेमाल हो रहा है।");
+ }
+
+ // HIDDEN LOGIN INFORMATION
+ if(url.username || url.password){
+   warnings.push("⚠️ URL में छिपे हुए Login विवरण हैं।");
+ }
+
+ // IP ADDRESS CHECK
+ if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){
+   warnings.push("⚠️ वेबसाइट IP Address से खुल रही है।");
+ }
+
+ // PUNYCODE CHECK
+ if(host.includes("xn--")){
+   warnings.push("⚠️ डोमेन में विशेष अक्षरों का उपयोग है।");
+ }
+
+ // SHORT LINK CHECK
+ const shortLinks = [
+   "bit.ly","tinyurl.com","t.co",
+   "cutt.ly","shorturl.at","is.gd"
+ ];
+
+ if(shortLinks.includes(host)){
+   warnings.push("⚠️ यह Shortened Link है। असली वेबसाइट छिपी हो सकती है।");
+ }
+
+ // SUSPICIOUS WORDS
+ const suspiciousWords = [
+   "verify","secure-login","account-update",
+   "free-prize","claim-reward","wallet-login",
+   "banking-update","password-reset",
+   "login","verify-account","urgent"
+ ];
+
+ suspiciousWords.forEach(function(word){
+   if(host.includes(word)){
+     warnings.push("⚠️ डोमेन में संदिग्ध शब्द है: " + word);
    }
+ });
 
-   if(url.username || url.password){
-    warnings.push("लिंक में छिपे लॉगिन विवरण हैं।");
-   }
+ // TOO MANY SUBDOMAINS
+ const parts = host.split(".");
 
-   if(host.startsWith("xn--")){
-    warnings.push("वेबसाइट का डोमेन विशेष अक्षरों का उपयोग करता है।");
-   }
+ if(parts.length > 4){
+   warnings.push("⚠️ डोमेन में बहुत सारे Subdomains हैं।");
+ }
 
-   if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){
-    warnings.push("वेबसाइट IP Address से खुल रही है।");
-   }
+ // SUSPICIOUS PORT
+ if(url.port && !["80","443"].includes(url.port)){
+   warnings.push("⚠️ वेबसाइट असामान्य Port इस्तेमाल कर रही है।");
+ }
 
-   if(["bit.ly","tinyurl.com","t.co","cutt.ly"].includes(host)){
-    warnings.push("यह Shortened Link है। असली वेबसाइट छिपी हो सकती है।");
-   }
+ // EXTRA CHECKS
+ if(host.includes("-") || /\d{4,}/.test(host)){
+   warnings.push("⚠️ डोमेन में अतिरिक्त चिन्ह या कई अंक हैं।");
+ }
 
-   if(warnings.length){
-    result.innerText =
-     "⚠️ सावधानी जरूरी है:\n" + warnings.join("\n");
-   }else{
-    result.innerText =
-     "ℹ️ कोई सामान्य लिंक चेतावनी नहीं मिली। वेबसाइट की वास्तविक सुरक्षा की पुष्टि नहीं हुई है।";
-   }
+ if(url.protocol !== "https:" &&
+    url.protocol !== "http:"){
+   warnings.push("⚠️ वेबसाइट का Protocol सामान्य नहीं है।");
+ }
 
-  }catch(e){
+ // FINAL RESULT
+ if(warnings.length > 0){
 
    result.innerText =
-    "❌ सही वेबसाइट लिंक दर्ज करें। उदाहरण: https://example.com";
+     "🚨 वेबसाइट में जोखिम के संकेत मिले!\n\n" +
+     warnings.join("\n") +
+     "\n\nसलाह: वेबसाइट पर OTP, पासवर्ड या बैंक विवरण न डालें।";
 
-  }
- };
+ } else {
+
+   result.innerText =
+     "ℹ️ कोई सामान्य जोखिम संकेत नहीं मिला।\n\n" +
+     checks.join("\n") +
+     "\n\nयह वेबसाइट सुरक्षित होने की गारंटी नहीं है। आगे बढ़ने से पहले वेबसाइट की पहचान जाँचें।";
+
+ }
+
+};
+
 
 
  content.innerHTML=`
