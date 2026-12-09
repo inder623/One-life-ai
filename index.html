@@ -405,13 +405,198 @@ else if(name==="Translate"){
  showTasks();
  }
 
- else if(name==="Safety Guard"){
+else if(name==="Safety Guard"){
+
+ window.checkScamMessage = function(){
+
+  const input = document.getElementById("scamMessage");
+  const result = document.getElementById("scamResult");
+
+  if(!input || !result) return;
+
+  const msg = input.value.toLowerCase().trim();
+
+  if(!msg){
+   result.innerText = "पहले मैसेज लिखें।";
+   return;
+  }
+
+  const keywords = [
+   "otp","password","bank pin","upi pin",
+   "account block","account blocked",
+   "click here","urgent","lottery",
+   "prize","free gift","kyc",
+   "इनाम","लॉटरी","इनाम जीता",
+   "ओटीपी","बैंक खाता बंद",
+   "तुरंत क्लिक","पैसे भेजें",
+   "केवाईसी","लिंक खोलें"
+  ];
+
+  const found = keywords.filter(word =>
+   msg.includes(word)
+  );
+
+  if(found.length > 0){
+   result.innerText =
+    "⚠️ सावधान! इस मैसेज में धोखाधड़ी के संकेत मिले हैं:\n" +
+    found.join(", ") +
+    "\n\nOTP, PIN या पैसे साझा न करें। मैसेज की स्वतंत्र रूप से पुष्टि करें।";
+  }else{
+   result.innerText =
+    "ℹ️ कोई सामान्य चेतावनी वाला शब्द नहीं मिला। इसका मतलब यह नहीं कि मैसेज सुरक्षित है। भेजने वाले की पहचान जाँचें।";
+  }
+ };
+
+
+ window.checkSafeLink = function(){
+
+  const input = document.getElementById("safeLink");
+  const result = document.getElementById("linkResult");
+
+  if(!input || !result) return;
+
+  const value = input.value.trim();
+
+  if(!value){
+   result.innerText = "पहले वेबसाइट लिंक डालें।";
+   return;
+  }
+
+  try{
+
+   const url = new URL(value);
+   const host = url.hostname.toLowerCase();
+   const warnings = [];
+
+   if(url.protocol !== "https:"){
+    warnings.push("HTTPS सुरक्षित कनेक्शन नहीं है।");
+   }
+
+   if(url.username || url.password){
+    warnings.push("लिंक में छिपे लॉगिन विवरण हैं।");
+   }
+
+   if(host.startsWith("xn--")){
+    warnings.push("वेबसाइट का डोमेन विशेष अक्षरों का उपयोग करता है।");
+   }
+
+   if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){
+    warnings.push("वेबसाइट IP Address से खुल रही है।");
+   }
+
+   if(["bit.ly","tinyurl.com","t.co","cutt.ly"].includes(host)){
+    warnings.push("यह Shortened Link है। असली वेबसाइट छिपी हो सकती है।");
+   }
+
+   if(warnings.length){
+    result.innerText =
+     "⚠️ सावधानी जरूरी है:\n" + warnings.join("\n");
+   }else{
+    result.innerText =
+     "ℹ️ कोई सामान्य लिंक चेतावनी नहीं मिली। वेबसाइट की वास्तविक सुरक्षा की पुष्टि नहीं हुई है।";
+   }
+
+  }catch(e){
+
+   result.innerText =
+    "❌ सही वेबसाइट लिंक दर्ज करें। उदाहरण: https://example.com";
+
+  }
+ };
+
+
  content.innerHTML=`
- <h3>🛡️ सुरक्षा सलाह</h3>
- <p>OTP, पासवर्ड और बैंक PIN किसी को न दें।</p>
- <p>अनजान लिंक न खोलें।</p>
- <p>इमरजेंसी में 112 पर संपर्क करें।</p>`;
- }
+
+ <div style="padding:12px;">
+
+  <h2>🛡️ ONE LIFE Safety Guard</h2>
+
+  <p>अपनी डिजिटल और व्यक्तिगत सुरक्षा करें।</p>
+
+  <hr>
+
+  <h3>🔍 Scam Message Checker</h3>
+
+  <p>संदिग्ध SMS या WhatsApp मैसेज यहाँ डालें:</p>
+
+  <textarea id="scamMessage"
+   placeholder="यहाँ मैसेज पेस्ट करें..."
+   style="width:100%;min-height:100px;padding:12px;border-radius:10px;box-sizing:border-box;"></textarea>
+
+  <button onclick="window.checkScamMessage()"
+   style="width:100%;padding:13px;background:#2878d0;color:white;border:0;border-radius:9px;margin-top:8px;">
+   🔍 मैसेज चेक करें
+  </button>
+
+  <div id="scamResult"
+   style="padding:12px;margin-top:10px;border-radius:9px;background:rgba(128,128,128,0.12);white-space:pre-wrap;">
+  </div>
+
+  <hr>
+
+  <h3>🔗 Safe Link Checker</h3>
+
+  <p>संदिग्ध वेबसाइट का लिंक जाँचें:</p>
+
+  <input id="safeLink"
+   type="text"
+   placeholder="https://example.com"
+   style="width:100%;padding:12px;border-radius:10px;box-sizing:border-box;">
+
+  <button onclick="window.checkSafeLink()"
+   style="width:100%;padding:13px;background:#168849;color:white;border:0;border-radius:9px;margin-top:8px;">
+   🔗 लिंक चेक करें
+  </button>
+
+  <div id="linkResult"
+   style="padding:12px;margin-top:10px;border-radius:9px;background:rgba(128,128,128,0.12);white-space:pre-wrap;">
+  </div>
+
+  <hr>
+
+  <h3>🔐 Password Safety</h3>
+
+  <p>अपना असली पासवर्ड यहाँ कभी न डालें। मजबूत पासवर्ड बनाने की सलाह:</p>
+
+  <ul>
+   <li>कम से कम 12–16 अक्षर रखें।</li>
+   <li>बड़े और छोटे अक्षर मिलाएँ।</li>
+   <li>नंबर और विशेष चिन्ह जोड़ें।</li>
+   <li>हर वेबसाइट के लिए अलग पासवर्ड रखें।</li>
+  </ul>
+
+  <hr>
+
+  <h3>🚨 Emergency Help</h3>
+
+  <p>भारत में आपातकालीन सहायता के लिए:</p>
+
+  <a href="tel:112"
+   style="display:block;text-align:center;padding:14px;background:#d93025;color:white;border-radius:10px;text-decoration:none;font-weight:bold;">
+   🚨 112 पर कॉल करें
+  </a>
+
+  <hr>
+
+  <h3>💡 Safety Tips</h3>
+
+  <ul>
+   <li>OTP किसी को न बताएँ।</li>
+   <li>अनजान QR Code स्कैन न करें।</li>
+   <li>UPI PIN केवल भुगतान करते समय डालें।</li>
+   <li>अनजान व्यक्ति को स्क्रीन शेयर न करें।</li>
+   <li>संदिग्ध लिंक पर बैंक विवरण न भरें।</li>
+  </ul>
+
+  <p style="color:#d97706;">
+   ⚠️ यह शुरुआती जाँच है, किसी मैसेज या वेबसाइट की 100% सुरक्षा की गारंटी नहीं।
+  </p>
+
+ </div>
+ `;
+}
+
+ 
 
  else if(name==="Documents"){
  content.innerHTML=`
