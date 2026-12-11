@@ -1,19 +1,16 @@
 {
-  "name": "ONE LIFE AI Assistant",
+  "name": "ONE LIFE App",
   "short_name": "ONE LIFE",
-  "description": "Your Personal AI Assistant",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./index.html",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#101b3d",
-  "theme_color": "#1769ff",
+  "background_color": "#10172a",
+  "theme_color": "#10172a",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "src": "https://cdn-icons-png.flaticon.com/512/3521/3521181.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
