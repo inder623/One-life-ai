@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#10172a">
     <title>ONE LIFE App</title>
     <link rel="manifest" href="manifest.json">
+    <!-- FontAwesome for Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -27,7 +28,9 @@
         /* Main Screen */
         #main-screen { display: none; flex-direction: column; height: 100%; }
         header { background-color: var(--panel-bg); padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
-        header h2 { color: var(--primary); margin: 0; font-size: 20px; }
+        .logo-container { display: flex; align-items: center; gap: 10px; }
+        .logo-container img { width: 30px; height: 30px; }
+        .logo-container h2 { color: var(--primary); margin: 0; font-size: 20px; }
         .header-actions button { background: none; border: none; color: var(--text); font-size: 18px; cursor: pointer; margin-left: 15px; }
         
         main { padding: 14px; flex: 1; overflow-y: auto; }
@@ -39,12 +42,14 @@
         .tile span { display: block; font-size: 28px; margin-bottom: 8px; }
         .tile b { font-size: 13px; }
 
+        /* Panels */
         .panel { display: none; position: absolute; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; padding: 15px; flex-direction: column; }
         .panel.show { display: flex; }
         .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .panel-head button { background: none; border: none; color: var(--primary); font-size: 20px; cursor: pointer; }
         .panel-head h3 { flex: 1; font-size: 18px; }
 
+        /* Chat & Lists */
         .user-item { padding: 15px; background: var(--tile-bg); border-radius: 10px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .user-avatar { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
         
@@ -57,9 +62,11 @@
         .input-area input[type="text"] { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--tile-bg); color: var(--text); outline: none; }
         .input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
 
-        textarea { width: 100%; min-height: 100px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; resize: none;}
+        textarea, select { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; }
+        textarea { min-height: 100px; resize: none; }
         .action-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
         
+        /* SOS Specific */
         .sos-big-btn { width: 150px; height: 150px; border-radius: 50%; background: var(--danger); color: white; font-size: 30px; font-weight: bold; border: 8px solid #ffcccc; margin: 10px auto; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.5); }
         .sos-big-btn:active { transform: scale(0.95); }
         
@@ -88,7 +95,11 @@
     <!-- Main Screen -->
     <div id="main-screen">
         <header>
-            <h2>∞ ONE LIFE</h2>
+            <div class="logo-container">
+                <!-- बेहतर लोगो -->
+                <img src="https://cdn-icons-png.flaticon.com/512/3521/3521181.png" alt="Logo">
+                <h2>ONE LIFE</h2>
+            </div>
             <div class="header-actions">
                 <button onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
             </div>
@@ -119,13 +130,21 @@
     </div>
 
     <!-- PANELS -->
+    
+    <!-- My Chat Users List -->
     <div class="panel" id="usersPanel">
         <div class="panel-head"><button onclick="closePanel('usersPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Chats</h3></div>
         <div id="usersList">लोड हो रहा है...</div>
     </div>
 
+    <!-- Chat Room with Video Call Button in Header -->
     <div class="panel" id="chatPanel">
-        <div class="panel-head"><button onclick="closePanel('chatPanel')"><i class="fas fa-arrow-left"></i></button><h3 id="chatName">Chat</h3></div>
+        <div class="panel-head">
+            <button onclick="closePanel('chatPanel')"><i class="fas fa-arrow-left"></i></button>
+            <h3 id="chatName">Chat</h3>
+            <!-- चैट करने वाले यूजर के साथ वीडियो कॉल बटन -->
+            <button onclick="startCall(true)" style="color: var(--success); font-size: 18px; margin-left: auto;" title="Video Call"><i class="fas fa-video"></i> Call</button>
+        </div>
         <div class="chat-box" id="messages"></div>
         <div class="input-area">
             <input type="text" id="messageInput" placeholder="Message लिखें...">
@@ -133,6 +152,7 @@
         </div>
     </div>
 
+    <!-- AI Panel -->
     <div class="panel" id="aiPanel">
         <div class="panel-head"><button onclick="closePanel('aiPanel')"><i class="fas fa-arrow-left"></i></button><h3>AI Assistant</h3></div>
         <textarea id="aiInput" placeholder="अपना सवाल लिखें..."></textarea>
@@ -140,17 +160,18 @@
         <div id="aiOutput" style="background: var(--tile-bg); padding: 15px; border-radius: 10px; min-height: 80px; font-size: 14px; white-space: pre-wrap;">जवाब यहाँ आएगा...</div>
     </div>
 
+    <!-- Video Call Panel -->
     <div class="panel" id="videoPanel">
         <div class="panel-head"><button onclick="closePanel('videoPanel')"><i class="fas fa-arrow-left"></i></button><h3>Video Calling</h3></div>
-        <p style="text-align: center; color: var(--text-muted); margin-bottom: 10px;">पहले My Chat में किसी यूजर को चुनें, फिर यहाँ आकर कॉल करें।</p>
+        <p style="text-align: center; color: var(--text-muted); margin-bottom: 10px;">कॉल शुरू करने के लिए इंतजार करें या चैट में कॉल बटन दबाएं।</p>
         <div style="display: flex; gap: 10px; margin-bottom: 10px;">
             <video id="localVideo" autoplay muted playsinline style="flex: 1; height: 200px; background: #000; border-radius: 10px;"></video>
             <video id="remoteVideo" autoplay playsinline style="flex: 1; height: 200px; background: #000; border-radius: 10px;"></video>
         </div>
-        <button class="action-btn" style="background: var(--success);" onclick="startCall(true)">📹 वीडियो कॉल शुरू करें</button>
         <button class="action-btn" style="background: var(--danger);" onclick="endCall()">कॉल काटें</button>
     </div>
 
+    <!-- SOS Panel -->
     <div class="panel" id="sosPanel">
         <div class="panel-head"><button onclick="closePanel('sosPanel')"><i class="fas fa-arrow-left"></i></button><h3>Emergency SOS</h3></div>
         
@@ -185,6 +206,7 @@
         </div>
     </div>
 
+    <!-- Safety Panel -->
     <div class="panel" id="safetyPanel">
         <div class="panel-head"><button onclick="closePanel('safetyPanel')"><i class="fas fa-arrow-left"></i></button><h3>Safety Check</h3></div>
         <p style="color: var(--text-muted); margin-bottom: 10px; font-size: 14px;">संदिग्ध मैसेज (जैसे OTP, लॉटरी, पैसे) यहाँ पेस्ट करके चेक करें।</p>
@@ -193,12 +215,15 @@
         <div id="safetyResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-weight: bold;"></div>
     </div>
 
+    <!-- Live Tracker Panel -->
     <div class="panel" id="trackerPanel">
         <div class="panel-head"><button onclick="closePanel('trackerPanel')"><i class="fas fa-arrow-left"></i></button><h3>Live Tracker</h3></div>
         <button class="action-btn" style="background: var(--primary);" onclick="loadTracker()"><i class="fas fa-map-marker-alt"></i> मेरी लोकेशन दिखाएं</button>
         <iframe id="mapFrame" style="width: 100%; height: 300px; border-radius: 10px; border: none; display: none; background: var(--tile-bg);" allowfullscreen="" loading="lazy"></iframe>
+        <div id="trackerStatus" style="text-align: center; color: var(--danger); margin-top: 10px; font-weight: bold;"></div>
     </div>
 
+    <!-- Camera Panel -->
     <div class="panel" id="cameraPanel">
         <div class="panel-head"><button onclick="closePanel('cameraPanel')"><i class="fas fa-arrow-left"></i></button><h3>Camera</h3></div>
         <video id="camera-video" autoplay playsinline style="width: 100%; border-radius: 10px; background: #000; display: none; margin-bottom: 10px;"></video>
@@ -206,13 +231,15 @@
         <button id="captureBtn" class="action-btn" style="background: var(--danger); display: none;" onclick="capturePhoto()">फोटो खींचें (बंद करें)</button>
     </div>
 
+    <!-- Docs & PDF Panel (Devanagari Fix) -->
     <div class="panel" id="docPanel">
         <div class="panel-head"><button onclick="closePanel('docPanel')"><i class="fas fa-arrow-left"></i></button><h3>Docs & PDF</h3></div>
         <input type="text" id="docName" placeholder="फाइल का नाम" style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
-        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें..." style="height: 200px;"></textarea>
+        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें (हिंदी में भी)..." style="height: 200px; font-family: 'Arial', sans-serif;"></textarea>
         <button class="action-btn" style="background: var(--primary);" onclick="downloadDoc()"><i class="fas fa-file-pdf"></i> TXT फाइल डाउनलोड करें</button>
     </div>
 
+    <!-- Photos/Videos Panel -->
     <div class="panel" id="galleryPanel">
         <div class="panel-head"><button onclick="closePanel('galleryPanel')"><i class="fas fa-arrow-left"></i></button><h3>Photos & Videos</h3></div>
         <p style="color: var(--text-muted); margin-bottom: 10px; font-size: 14px;">अपनी गैलरी से फोटो या वीडियो सेलेक्ट करें।</p>
@@ -221,6 +248,7 @@
         <div id="mediaPreview" style="margin-top: 15px; text-align: center;"></div>
     </div>
 
+    <!-- Notes Panel -->
     <div class="panel" id="notesPanel">
         <div class="panel-head"><button onclick="closePanel('notesPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Notes</h3></div>
         <textarea id="noteInput" placeholder="अपना नोट लिखें..."></textarea>
@@ -228,6 +256,7 @@
         <div id="noteList" style="margin-top: 15px; background: var(--tile-bg); padding: 10px; border-radius: 10px; min-height: 100px;"></div>
     </div>
 
+    <!-- Tasks Panel -->
     <div class="panel" id="tasksPanel">
         <div class="panel-head"><button onclick="closePanel('tasksPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Tasks</h3></div>
         <input type="text" id="taskInput" placeholder="नया काम लिखें..." style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
@@ -235,9 +264,34 @@
         <div id="taskList" style="margin-top: 15px;"></div>
     </div>
 
+    <!-- Translate Panel (All Countries Added) -->
     <div class="panel" id="translatePanel">
         <div class="panel-head"><button onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i></button><h3>Translate</h3></div>
-        <textarea id="transInput" placeholder="यहाँ हिंदी या इंग्लिश में लिखें..."></textarea>
+        
+        <!-- Language Selector -->
+        <select id="langSelect" style="margin-bottom: 10px;">
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="en">English</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="zh-CN">中文 (Chinese)</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="ru">Русский (Russian)</option>
+            <option value="pt">Português (Portuguese)</option>
+        </select>
+
+        <textarea id="transInput" placeholder="यहाँ लिखें (Text to translate)..."></textarea>
         <button class="action-btn" style="background: var(--primary);" onclick="translateText()">Translate</button>
         <div id="transOutput" style="background: var(--tile-bg); padding: 15px; border-radius: 10px; min-height: 80px; font-size: 14px; margin-top: 15px;">अनुवाद यहाँ आएगा...</div>
     </div>
@@ -463,11 +517,12 @@
     window.translateText = async function() {
         const input = document.getElementById('transInput').value;
         const output = document.getElementById('transOutput');
+        const targetLang = document.getElementById('langSelect').value;
         if(!input) return alert("कृपया कुछ लिखें!");
         
         output.innerText = "अनुवाद हो रहा है...";
         try {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(input)}`;
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(input)}`;
             const res = await fetch(url);
             const data = await res.json();
             output.innerText = data[0][0][0];
@@ -488,16 +543,24 @@
         }
     };
 
-    // --- TRACKER ---
+    // --- TRACKER (Updated to ensure it works) ---
     window.loadTracker = function() {
         const mapFrame = document.getElementById('mapFrame');
+        const status = document.getElementById('trackerStatus');
+        status.innerText = "लोकेशन खोजी जा रही है...";
+        
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition((position) => {
                 const lat = position.coords.latitude;
                 const lng = position.coords.longitude;
                 mapFrame.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
                 mapFrame.style.display = "block";
-            });
+                status.innerText = "";
+            }, (error) => {
+                status.innerText = "लोकेशन नहीं मिली। GPS चालू करें या Allow दबाएं।";
+            }, { enableHighAccuracy: true });
+        } else {
+            status.innerText = "आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।";
         }
     };
 
@@ -527,7 +590,7 @@
         const text = document.getElementById('docText').value;
         if(!text) return alert("कुछ लिखें!");
         
-        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" }); // \uFEFF for Devanagari fix
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = name + ".txt";
