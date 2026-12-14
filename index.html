@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#10172a">
     <title>ONE LIFE App</title>
     <link rel="manifest" href="manifest.json">
-    <!-- FontAwesome for Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -20,25 +19,21 @@
         body { background-color: var(--bg); color: var(--text); height: 100vh; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center;}
         .app-container { width: 100%; max-width: 500px; height: 100%; height: 100dvh; max-height: 100vh; background-color: var(--bg); display: flex; flex-direction: column; position: relative; overflow: hidden;}
         
-        /* Loading Screen */
         #loading-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
         .spinner { border: 4px solid var(--border); border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px;}
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* Main Screen */
         #main-screen { display: none; flex-direction: column; height: 100%; }
         header { background-color: var(--panel-bg); padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
         
-        /* Professional Logo Design */
+        /* Professional Logo */
         .logo-container { display: flex; align-items: center; gap: 10px; }
-        .pro-logo { width: 35px; height: 35px; background: linear-gradient(135deg, var(--primary), #00e5ff); border-radius: 10px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 10px rgba(38,120,232,0.5); }
-        .pro-logo i { color: white; font-size: 18px; }
+        .logo-container img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 0 10px rgba(38,120,232,0.6); }
         .logo-container h2 { color: var(--text); margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 1px;}
         
         .header-actions button { background: none; border: none; color: var(--text); font-size: 18px; cursor: pointer; margin-left: 15px; }
         
         main { padding: 14px; flex: 1; overflow-y: auto; }
-        
         .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .tile { background: var(--tile-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px 5px; text-align: center; min-height: 100px; cursor: pointer; color: var(--text); transition: 0.2s; display: flex; flex-direction: column; justify-content: center; align-items: center;}
         .tile:hover { background: var(--panel-bg); border-color: var(--primary); }
@@ -46,14 +41,12 @@
         .tile span { display: block; font-size: 28px; margin-bottom: 8px; }
         .tile b { font-size: 13px; }
 
-        /* Panels */
         .panel { display: none; position: absolute; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; padding: 15px; flex-direction: column; }
         .panel.show { display: flex; }
         .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
         .panel-head button { background: none; border: none; color: var(--primary); font-size: 20px; cursor: pointer; }
         .panel-head h3 { flex: 1; font-size: 18px; }
 
-        /* Chat & Lists */
         .user-item { padding: 15px; background: var(--tile-bg); border-radius: 10px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .user-avatar { width: 40px; height: 40px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
         
@@ -70,7 +63,6 @@
         textarea { min-height: 100px; resize: none; }
         .action-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
         
-        /* SOS Specific */
         .sos-big-btn { width: 150px; height: 150px; border-radius: 50%; background: var(--danger); color: white; font-size: 30px; font-weight: bold; border: 8px solid #ffcccc; margin: 10px auto; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.5); }
         .sos-big-btn:active { transform: scale(0.95); }
         
@@ -84,24 +76,24 @@
         .share-btn { padding: 12px; border-radius: 10px; border: none; font-weight: bold; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .wa-btn { background: #25D366; }
         .sms-btn { background: var(--primary); }
+        
+        .group-badge { background: var(--success); color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; margin-left: auto;}
+        .new-group-btn { background: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; margin-bottom: 15px;}
+        .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 8px; }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    
-    <!-- Loading Screen -->
     <div id="loading-screen">
         <div class="spinner"></div>
-        <p style="color: var(--text-muted);" id="loading-text">Connecting to ONE LIFE...</p>
+        <p style="color: var(--text-muted);">Connecting to ONE LIFE...</p>
     </div>
 
-    <!-- Main Screen -->
     <div id="main-screen">
         <header>
             <div class="logo-container">
-                <!-- नया प्रोफेशनल लोगो (CSS और आइकॉन से बना) -->
-                <div class="pro-logo"><i class="fas fa-infinity"></i></div>
+                <img src="https://cdn-icons-png.flaticon.com/512/10616/10616908.png" alt="Logo">
                 <h2>ONE LIFE</h2>
             </div>
             <div class="header-actions">
@@ -134,10 +126,22 @@
     </div>
 
     <!-- PANELS -->
-    
     <div class="panel" id="usersPanel">
         <div class="panel-head"><button onclick="closePanel('usersPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Chats</h3></div>
+        <button class="new-group-btn" onclick="openPanel('newGroupPanel')"><i class="fas fa-users"></i> New Group</button>
         <div id="usersList">लोड हो रहा है...</div>
+        <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:15px;">
+            <h4 style="color:var(--primary); margin-bottom:10px;">Groups</h4>
+            <div id="groupsList"></div>
+        </div>
+    </div>
+
+    <div class="panel" id="newGroupPanel">
+        <div class="panel-head"><button onclick="closePanel('newGroupPanel')"><i class="fas fa-arrow-left"></i></button><h3>Create New Group</h3></div>
+        <input type="text" id="groupNameInput" placeholder="Group Name (e.g. Family)" style="width:100%; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--tile-bg); color:white; margin-bottom:15px;">
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:10px;">Select Members:</p>
+        <div id="groupMembersList"></div>
+        <button class="action-btn" style="background:var(--success); margin-top:15px;" onclick="createGroup()">Create Group</button>
     </div>
 
     <div class="panel" id="chatPanel">
@@ -162,7 +166,6 @@
 
     <div class="panel" id="videoPanel">
         <div class="panel-head"><button onclick="closePanel('videoPanel')"><i class="fas fa-arrow-left"></i></button><h3>Video Calling</h3></div>
-        <p style="text-align: center; color: var(--text-muted); margin-bottom: 10px;">कॉल शुरू करने के लिए इंतजार करें या चैट में कॉल बटन दबाएं।</p>
         <div style="display: flex; gap: 10px; margin-bottom: 10px;">
             <video id="localVideo" autoplay muted playsinline style="flex: 1; height: 200px; background: #000; border-radius: 10px;"></video>
             <video id="remoteVideo" autoplay playsinline style="flex: 1; height: 200px; background: #000; border-radius: 10px;"></video>
@@ -172,30 +175,25 @@
 
     <div class="panel" id="sosPanel">
         <div class="panel-head"><button onclick="closePanel('sosPanel')"><i class="fas fa-arrow-left"></i></button><h3>Emergency SOS</h3></div>
-        
         <div class="sos-big-btn" onclick="triggerSOS()">SOS<br><span style="font-size: 14px;">दबाएं</span></div>
         <div id="sosStatus" style="text-align: center; margin-bottom: 15px; color: var(--danger); font-weight: bold;"></div>
-        
         <div id="sosLocationBox" style="display: none; background: var(--tile-bg); padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--border);">
-            <p style="font-size: 13px; margin-bottom: 10px; color: var(--success);">✅ लोकेशन मिल गई! अब नीचे दिए बटन से मैसेज भेजें।</p>
+            <p style="font-size: 13px; margin-bottom: 10px; color: var(--success);">✅ लोकेशन मिल गई!</p>
             <div class="share-grid">
                 <button class="share-btn wa-btn" onclick="shareWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
                 <button class="share-btn sms-btn" onclick="sendSMS()"><i class="fas fa-sms"></i> Send SMS</button>
             </div>
         </div>
-
         <div class="sos-grid">
             <a href="tel:112" class="call-btn police"><i class="fas fa-shield-alt"></i> Police (112)</a>
             <a href="tel:108" class="call-btn ambulance"><i class="fas fa-ambulance"></i> Ambulance (108)</a>
         </div>
-
         <div style="text-align: left; margin-top: 15px; background: var(--panel-bg); padding: 15px; border-radius: 10px;">
             <h4 style="margin-bottom: 10px; font-size: 15px; color: var(--primary);">👨‍👩‍👧 Family Contacts (3 Members)</h4>
             <input type="tel" id="fam1" placeholder="Family Member 1 Number" style="margin-bottom: 8px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
             <input type="tel" id="fam2" placeholder="Family Member 2 Number" style="margin-bottom: 8px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
             <input type="tel" id="fam3" placeholder="Family Member 3 Number" style="margin-bottom: 10px; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
             <button class="action-btn" style="background: var(--success); margin-bottom: 0;" onclick="saveFamilyContacts()">कॉन्टैक्ट सेव करें</button>
-            
             <div style="display: flex; gap: 10px; margin-top: 10px;">
                 <a href="#" id="callFam1" class="call-btn" style="flex: 1;"><i class="fas fa-phone" style="color:var(--primary);"></i> Call 1</a>
                 <a href="#" id="callFam2" class="call-btn" style="flex: 1;"><i class="fas fa-phone" style="color:var(--primary);"></i> Call 2</a>
@@ -206,8 +204,7 @@
 
     <div class="panel" id="safetyPanel">
         <div class="panel-head"><button onclick="closePanel('safetyPanel')"><i class="fas fa-arrow-left"></i></button><h3>Safety Check</h3></div>
-        <p style="color: var(--text-muted); margin-bottom: 10px; font-size: 14px;">संदिग्ध मैसेज (जैसे OTP, लॉटरी, पैसे) यहाँ पेस्ट करके चेक करें।</p>
-        <textarea id="safetyInput" placeholder="मैसेज यहाँ डालें..."></textarea>
+        <textarea id="safetyInput" placeholder="संदिग्ध मैसेज यहाँ डालें..."></textarea>
         <button class="action-btn" style="background: var(--primary);" onclick="checkSafety()">Check Message</button>
         <div id="safetyResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-weight: bold;"></div>
     </div>
@@ -223,19 +220,18 @@
         <div class="panel-head"><button onclick="closePanel('cameraPanel')"><i class="fas fa-arrow-left"></i></button><h3>Camera</h3></div>
         <video id="camera-video" autoplay playsinline style="width: 100%; border-radius: 10px; background: #000; display: none; margin-bottom: 10px;"></video>
         <button id="openCamBtn" class="action-btn" style="background: var(--primary);" onclick="startCamera()">कैमरा खोलें</button>
-        <button id="captureBtn" class="action-btn" style="background: var(--danger); display: none;" onclick="capturePhoto()">फोटो खींचें (बंद करें)</button>
+        <button id="captureBtn" class="action-btn" style="background: var(--danger); display: none;" onclick="capturePhoto()">फोटो खींचें</button>
     </div>
 
     <div class="panel" id="docPanel">
         <div class="panel-head"><button onclick="closePanel('docPanel')"><i class="fas fa-arrow-left"></i></button><h3>Docs & PDF</h3></div>
         <input type="text" id="docName" placeholder="फाइल का नाम" style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
-        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें (हिंदी में भी)..." style="height: 200px;"></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="downloadDoc()"><i class="fas fa-file-pdf"></i> TXT फाइल डाउनलोड करें</button>
+        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें..." style="height: 200px;"></textarea>
+        <button class="action-btn" style="background: var(--primary);" onclick="downloadDoc()"><i class="fas fa-file-pdf"></i> TXT डाउनलोड करें</button>
     </div>
 
     <div class="panel" id="galleryPanel">
         <div class="panel-head"><button onclick="closePanel('galleryPanel')"><i class="fas fa-arrow-left"></i></button><h3>Photos & Videos</h3></div>
-        <p style="color: var(--text-muted); margin-bottom: 10px; font-size: 14px;">अपनी गैलरी से फोटो या वीडियो सेलेक्ट करें।</p>
         <label for="gallery-upload" class="action-btn" style="background: var(--success); display: block; text-align: center;"><i class="fas fa-images"></i> गैलरी खोलें</label>
         <input type="file" id="gallery-upload" accept="image/*,video/*" style="display: none;" onchange="handleMediaUpload(event)">
         <div id="mediaPreview" style="margin-top: 15px; text-align: center;"></div>
@@ -257,7 +253,6 @@
 
     <div class="panel" id="translatePanel">
         <div class="panel-head"><button onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i></button><h3>Translate</h3></div>
-        
         <select id="langSelect" style="margin-bottom: 10px;">
             <option value="hi">हिंदी (Hindi)</option>
             <option value="en">English</option>
@@ -279,18 +274,16 @@
             <option value="ru">Русский (Russian)</option>
             <option value="pt">Português (Portuguese)</option>
         </select>
-
-        <textarea id="transInput" placeholder="यहाँ लिखें (Text to translate)..."></textarea>
+        <textarea id="transInput" placeholder="यहाँ लिखें..."></textarea>
         <button class="action-btn" style="background: var(--primary);" onclick="translateText()">Translate</button>
         <div id="transOutput" style="background: var(--tile-bg); padding: 15px; border-radius: 10px; min-height: 80px; font-size: 14px; margin-top: 15px;">अनुवाद यहाँ आएगा...</div>
     </div>
-
 </div>
 
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, setDoc, getDoc, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyA7D1XWAXMZcDJS3f6YA6HSOxtg5jAEsu8",
@@ -308,18 +301,22 @@
     let currentUserId = ""; 
     let currentUserName = "ONE LIFE User";
     let activeChatUser = "";
+    let activeChatId = "";
+    let isGroupChat = false;
     let chatUnsubscribe = null;
     let currentUserLocation = null;
     let pc = null, localStream = null, callId = null, cameraFacing = "user";
+    let selectedGroupMembers = [];
+    let incomingCallId = null;
 
-    // --- 3 SECOND SMART LOGIN TIMEOUT (Fixes Stuck on Loading) ---
+    // --- SMART LOGIN WITH TIMEOUT ---
     const loginTimeout = setTimeout(() => {
         if(document.getElementById('main-screen').style.display !== 'flex'){
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-screen').style.display = 'flex';
             currentUserId = "local_" + Math.random().toString(36).substr(2, 9);
             currentUserName = "Offline User";
-            showAlert("ऑफलाइन मोड में खुल रहा है...");
+            showAlert("इंटरनेट स्लो है। आप ऑफलाइन मोड में हैं।");
         }
     }, 3000);
 
@@ -343,6 +340,8 @@
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-screen').style.display = 'flex';
             loadUsers();
+            loadGroups();
+            listenForIncomingCalls(); // Calls Listener Start
         } else {
             signInAnonymously(auth).catch((error) => {
                 clearTimeout(loginTimeout);
@@ -369,8 +368,10 @@
     // --- CHAT LOGIC ---
     function loadUsers() {
         const list = document.getElementById('usersList');
+        const groupList = document.getElementById('groupMembersList');
         onSnapshot(collection(db, "users"), (snapshot) => {
             list.innerHTML = "";
+            groupList.innerHTML = "";
             let found = false;
             snapshot.forEach(doc => {
                 const data = doc.data();
@@ -378,32 +379,82 @@
                     found = true;
                     const div = document.createElement('div');
                     div.className = 'user-item';
-                    div.onclick = () => openChat(doc.id, data.name);
+                    div.onclick = () => openChat(doc.id, data.name, false);
                     div.innerHTML = `<div class="user-avatar">${data.name.charAt(0).toUpperCase()}</div><div><b>${data.name}</b></div>`;
                     list.appendChild(div);
+
+                    const gDiv = document.createElement('label');
+                    gDiv.className = 'checkbox-item';
+                    gDiv.innerHTML = `<input type="checkbox" value="${doc.id}" onchange="toggleGroupMember(this)"> <b>${data.name}</b>`;
+                    groupList.appendChild(gDiv);
                 }
             });
-            if(!found) list.innerHTML = `<p style="text-align:center; color:var(--text-muted);">कोई दूसरा यूजर नहीं मिला। दूसरे फोन से ऐप खोलें।</p>`;
-        }, (err) => { list.innerHTML = `<p style="color:red;">कनेक्शन एरर</p>`; });
+            if(!found) list.innerHTML = `<p style="text-align:center; color:var(--text-muted);">कोई दूसरा यूजर नहीं मिला।</p>`;
+        });
     }
 
-    window.openChat = function(uid, name) {
-        activeChatUser = uid;
+    window.toggleGroupMember = function(checkbox) {
+        if(checkbox.checked) selectedGroupMembers.push(checkbox.value);
+        else selectedGroupMembers = selectedGroupMembers.filter(id => id !== checkbox.value);
+    };
+
+    window.createGroup = async function() {
+        const groupName = document.getElementById('groupNameInput').value.trim();
+        if(!groupName) return alert("कृपया ग्रुप का नाम लिखें!");
+        if(selectedGroupMembers.length === 0) return alert("कम से कम 1 सदस्य चुनें!");
+        try {
+            await addDoc(collection(db, "groups"), {
+                name: groupName,
+                members: [currentUserId, ...selectedGroupMembers],
+                createdBy: currentUserId,
+                createdAt: serverTimestamp()
+            });
+            alert("ग्रुप बन गया!");
+            selectedGroupMembers = [];
+            document.getElementById('groupNameInput').value = "";
+            closePanel('newGroupPanel');
+            loadGroups();
+        } catch (e) { alert("Group Error: " + e.message); }
+    };
+
+    function loadGroups() {
+        const groupsList = document.getElementById('groupsList');
+        const q = query(collection(db, "groups"), where("members", "array-contains", currentUserId));
+        onSnapshot(q, (snapshot) => {
+            groupsList.innerHTML = "";
+            if(snapshot.empty) {
+                groupsList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">कोई ग्रुप नहीं है।</p>`;
+                return;
+            }
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const div = document.createElement('div');
+                div.className = 'user-item';
+                div.onclick = () => openChat(doc.id, data.name, true);
+                div.innerHTML = `<div class="user-avatar" style="background:var(--success);">${data.name.charAt(0).toUpperCase()}</div><div><b>${data.name}</b></div><span class="group-badge">GROUP</span>`;
+                groupsList.appendChild(div);
+            });
+        });
+    }
+
+    window.openChat = function(id, name, isGroup) {
+        activeChatId = id;
+        activeChatUser = id;
+        isGroupChat = isGroup;
         document.getElementById('chatName').innerText = name;
         closePanel('usersPanel');
         openPanel('chatPanel');
-        loadMessages(uid);
+        loadMessages(id, isGroup);
     };
 
     window.sendMessage = async function() {
         const input = document.getElementById('messageInput');
         const text = input.value.trim();
-        if(text === "" || !activeChatUser) return;
-        
-        const chatId = [currentUserId, activeChatUser].sort().join("_");
+        if(text === "" || !activeChatId) return;
+        let chatPath = isGroupChat ? ["groups", activeChatId, "messages"] : ["chats", [currentUserId, activeChatUser].sort().join("_"), "messages"];
         try {
-            await addDoc(collection(db, "chats", chatId, "messages"), {
-                text: text, sender: currentUserId, createdAt: serverTimestamp()
+            await addDoc(collection(db, ...chatPath), {
+                text: text, sender: currentUserId, senderName: currentUserName, createdAt: serverTimestamp()
             });
             input.value = "";
         } catch (e) { showAlert("मैसेज नहीं गया!"); }
@@ -411,12 +462,11 @@
 
     document.getElementById('messageInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
 
-    function loadMessages(otherUserUid) {
+    function loadMessages(id, isGroup) {
         if(chatUnsubscribe) chatUnsubscribe();
-        const chatId = [currentUserId, otherUserUid].sort().join("_");
         const chatBox = document.getElementById('messages');
-        const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
-        
+        let path = isGroup ? ["groups", id, "messages"] : ["chats", [currentUserId, id].sort().join("_"), "messages"];
+        const q = query(collection(db, ...path), orderBy("createdAt", "asc"));
         chatUnsubscribe = onSnapshot(q, (snapshot) => {
             chatBox.innerHTML = "";
             snapshot.forEach((doc) => {
@@ -424,7 +474,7 @@
                 const isMe = data.sender === currentUserId;
                 const msgDiv = document.createElement('div');
                 msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                msgDiv.innerText = data.text;
+                msgDiv.innerHTML = `<small style="display:block; font-size:10px; color:#aaa;">${data.senderName || 'User'}</small>${data.text}`;
                 chatBox.appendChild(msgDiv);
             });
             chatBox.scrollTop = chatBox.scrollHeight;
@@ -435,7 +485,6 @@
     window.triggerSOS = function() {
         const status = document.getElementById('sosStatus');
         status.innerText = "लोकेशन खोजी जा रही है...";
-        
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -452,38 +501,25 @@
     };
 
     function getSOSMessage() {
-        if(!currentUserLocation) {
-            return "🚨 SOS! मैं खतरे में हूँ। मेरी लोकेशन अभी नहीं मिल पाई है, कृपया मुझसे संपर्क करें! (I am in danger, please contact me!)";
-        }
+        if(!currentUserLocation) return "🚨 SOS! मैं खतरे में हूँ। मेरी लोकेशन अभी नहीं मिल पाई है, कृपया मुझसे संपर्क करें!";
         const mapUrl = `https://www.google.com/maps?q=${currentUserLocation.lat},${currentUserLocation.lng}`;
-        return `🚨 EMERGENCY SOS 🚨\nमैं खतरे में हूँ! कृपया तुरंत मदद करें।\n(I am in danger! Please help me immediately.)\n\n📍 मेरी लोकेशन (My Location):\n${mapUrl}`;
+        return `🚨 EMERGENCY SOS 🚨\nमैं खतरे में हूँ! कृपया तुरंत मदद करें।\n\n📍 मेरी लोकेशन:\n${mapUrl}`;
     }
 
-    window.shareWhatsApp = function() {
-        window.open(`https://wa.me/?text=${encodeURIComponent(getSOSMessage())}`, '_blank');
-    };
-
-    window.sendSMS = function() {
-        window.open(`sms:?body=${encodeURIComponent(getSOSMessage())}`, '_blank');
-    };
+    window.shareWhatsApp = function() { window.open(`https://wa.me/?text=${encodeURIComponent(getSOSMessage())}`, '_blank'); };
+    window.sendSMS = function() { window.open(`sms:?body=${encodeURIComponent(getSOSMessage())}`, '_blank'); };
 
     window.saveFamilyContacts = function() {
         const f1 = document.getElementById('fam1').value;
         const f2 = document.getElementById('fam2').value;
         const f3 = document.getElementById('fam3').value;
-        
-        localStorage.setItem('fam1', f1);
-        localStorage.setItem('fam2', f2);
-        localStorage.setItem('fam3', f3);
-        alert("फॅमिली कॉन्टैक्ट्स सेव हो गए!");
+        localStorage.setItem('fam1', f1); localStorage.setItem('fam2', f2); localStorage.setItem('fam3', f3);
+        alert("कॉन्टैक्ट्स सेव हो गए!");
         loadFamilyContacts();
     };
 
     function loadFamilyContacts() {
-        const f1 = localStorage.getItem('fam1');
-        const f2 = localStorage.getItem('fam2');
-        const f3 = localStorage.getItem('fam3');
-        
+        const f1 = localStorage.getItem('fam1'); const f2 = localStorage.getItem('fam2'); const f3 = localStorage.getItem('fam3');
         if(f1) { document.getElementById('fam1').value = f1; document.getElementById('callFam1').href = `tel:${f1}`; }
         if(f2) { document.getElementById('fam2').value = f2; document.getElementById('callFam2').href = `tel:${f2}`; }
         if(f3) { document.getElementById('fam3').value = f3; document.getElementById('callFam3').href = `tel:${f3}`; }
@@ -495,7 +531,6 @@
         const input = document.getElementById('aiInput').value;
         const output = document.getElementById('aiOutput');
         if(!input) return alert("कृपया कुछ लिखें!");
-        
         output.innerText = "सोच रहा हूँ...";
         try {
             const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(input)}?model=openai`);
@@ -508,7 +543,6 @@
         const output = document.getElementById('transOutput');
         const targetLang = document.getElementById('langSelect').value;
         if(!input) return alert("कृपया कुछ लिखें!");
-        
         output.innerText = "अनुवाद हो रहा है...";
         try {
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(input)}`;
@@ -524,45 +558,36 @@
         const result = document.getElementById('safetyResult');
         const badWords = ["otp", "password", "upi pin", "lottery", "prize", "urgent payment", "click here"];
         const found = badWords.filter(w => input.includes(w));
-
         if(found.length > 0) {
-            result.innerHTML = `⚠️ <span style="color: var(--danger);">खतरा!</span> संदिग्ध शब्द: <b>${found.join(", ")}</b>.<br>कृपया OTP या पैसे शेयर न करें!`;
+            result.innerHTML = `⚠️ <span style="color: var(--danger);">खतरा!</span> संदिग्ध शब्द: <b>${found.join(", ")}</b>.`;
         } else {
             result.innerHTML = `✅ <span style="color: var(--success);">सुरक्षित।</span> कोई खतरनाक शब्द नहीं मिला।`;
         }
     };
 
-  // --- TRACKER (UPDATED FOR BETTER GPS) ---
-window.loadTracker = function() {
-    const mapFrame = document.getElementById('mapFrame');
-    const status = document.getElementById('trackerStatus');
-    status.innerText = "लोकेशन खोजी जा रही है... कृपया प्रतीक्षा करें (GPS ऑन रखें)";
-    status.style.color = "var(--primary)";
-    
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                mapFrame.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-                mapFrame.style.display = "block";
-                status.innerText = `✅ लोकेशन मिल गई! (Lat: ${lat.toFixed(3)}, Lng: ${lng.toFixed(3)})`;
-                status.style.color = "var(--success)";
-            }, 
-            (error) => {
-                let msg = "लोकेशन नहीं मिली। ";
-                if(error.code === 1) msg += "कृपया Allow (अनुमति) दबाएं।";
-                else if(error.code === 2) msg += "GPS बंद है, कृपया चालू करें।";
-                else if(error.code === 3) msg += "समय समाप्त (Timeout), दोबारा कोशिश करें।";
-                status.innerText = "⚠️ " + msg;
-                status.style.color = "var(--danger)";
-            },
-            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 } // 15 सेकंड तक इंतजार करेगा
-        );
-    } else {
-        status.innerText = "आपका ब्राउज़र लोकेशन सपोर्ट नहीं करता।";
-    }
-};
+    // --- TRACKER ---
+    window.loadTracker = function() {
+        const mapFrame = document.getElementById('mapFrame');
+        const status = document.getElementById('trackerStatus');
+        status.innerText = "लोकेशन खोजी जा रही है...";
+        status.style.color = "var(--primary)";
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude; const lng = position.coords.longitude;
+                    mapFrame.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+                    mapFrame.style.display = "block";
+                    status.innerText = `✅ लोकेशन मिल गई!`;
+                    status.style.color = "var(--success)";
+                }, 
+                (error) => {
+                    status.innerText = "⚠️ लोकेशन नहीं मिली। कृपया Allow (अनुमति) दबाएं या GPS चालू करें।";
+                    status.style.color = "var(--danger)";
+                }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
+        }
+    };
+
     // --- CAMERA ---
     let stream = null;
     window.startCamera = async function() {
@@ -574,7 +599,6 @@ window.loadTracker = function() {
             document.getElementById('captureBtn').style.display = 'block';
         } catch (e) { alert("कैमरा नहीं खुला!"); }
     };
-
     window.capturePhoto = function() {
         if(stream) stream.getTracks().forEach(t => t.stop());
         document.getElementById('camera-video').style.display = 'none';
@@ -588,87 +612,111 @@ window.loadTracker = function() {
         const name = document.getElementById('docName').value || "ONE-LIFE";
         const text = document.getElementById('docText').value;
         if(!text) return alert("कुछ लिखें!");
-        
-        const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" }); // Devanagari Fix
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = name + ".txt";
-        a.click();
+        const blob = new Blob(["\uFEFF" + text], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name + ".txt"; a.click();
     };
 
     window.handleMediaUpload = function(event) {
         const file = event.target.files[0];
         if(!file) return;
-        const preview = document.getElementById('mediaPreview');
-        preview.innerHTML = "";
-        
+        const preview = document.getElementById('mediaPreview'); preview.innerHTML = "";
         if(file.type.startsWith("image/")) {
-            const img = document.createElement("img");
-            img.src = URL.createObjectURL(file);
-            img.style.width = "100%"; img.style.borderRadius = "10px";
-            preview.appendChild(img);
-        } else {
-            preview.innerHTML = `<p style="color:var(--success);">✅ वीडियो सेलेक्ट हो गया: ${file.name}</p>`;
-        }
+            const img = document.createElement("img"); img.src = URL.createObjectURL(file); img.style.width = "100%"; img.style.borderRadius = "10px"; preview.appendChild(img);
+        } else { preview.innerHTML = `<p style="color:var(--success);">✅ वीडियो सेलेक्ट हो गया: ${file.name}</p>`; }
     };
 
     // --- NOTES & TASKS ---
     window.saveNote = function() {
-        const note = document.getElementById('noteInput').value;
-        if(!note) return;
-        document.getElementById('noteList').innerText = note;
-        document.getElementById('noteInput').value = "";
+        const note = document.getElementById('noteInput').value; if(!note) return;
+        document.getElementById('noteList').innerText = note; document.getElementById('noteInput').value = "";
     };
-
     window.saveTask = function() {
-        const task = document.getElementById('taskInput').value;
-        if(!task) return;
+        const task = document.getElementById('taskInput').value; if(!task) return;
         const div = document.createElement("div");
-        div.style.background = "var(--tile-bg)";
-        div.style.padding = "10px";
-        div.style.marginBottom = "10px";
-        div.style.borderRadius = "8px";
-        div.innerHTML = `✅ ${task}`;
-        document.getElementById('taskList').appendChild(div);
-        document.getElementById('taskInput').value = "";
+        div.style.cssText = "background:var(--tile-bg);padding:10px;margin-bottom:10px;border-radius:8px;";
+        div.innerHTML = `✅ ${task}`; document.getElementById('taskList').appendChild(div); document.getElementById('taskInput').value = "";
     };
 
     // --- WEBRTC VIDEO CALLING ---
-    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
 
     async function prepareCall(video) {
         pc = new RTCPeerConnection(rtcConfig);
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: cameraFacing } : false });
         localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-        
         if(video) document.getElementById("localVideo").srcObject = localStream;
-        pc.ontrack = e => {
-            if(video) document.getElementById("remoteVideo").srcObject = e.streams[0];
-        };
+        pc.ontrack = e => { if(video) document.getElementById("remoteVideo").srcObject = e.streams[0]; };
     }
 
     window.startCall = async function(video) {
-        if (!activeChatUser) return alert("पहले My Chat में यूजर चुनें!");
+        if (!activeChatUser || isGroupChat) return alert("ग्रुप कॉल उपलब्ध नहीं है! किसी एक यूजर को चुनें।");
         try {
             await prepareCall(video);
             callId = Date.now() + "_" + currentUserId;
             const ref = doc(db, "callRooms", callId);
-
-            pc.onicecandidate = async e => {
-                if (e.candidate) await addDoc(collection(ref, "callerCandidates"), e.candidate.toJSON());
-            };
-
+            pc.onicecandidate = async e => { if (e.candidate) await addDoc(collection(ref, "callerCandidates"), e.candidate.toJSON()); };
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
-
             await setDoc(ref, {
                 caller: currentUserId, receiver: activeChatUser, type: video ? "video" : "voice",
                 offer: { type: offer.type, sdp: offer.sdp }, status: "ringing", createdAt: serverTimestamp()
             });
-
-            alert("कॉल भेज दी गई!");
+            await setDoc(doc(db, "users", activeChatUser), {
+                incomingCall: callId,
+                callerName: currentUserName
+            }, { merge: true });
+            alert("कॉल भेज दी गई! सामने वाले को ऐप खोलना होगा।");
+            listenCallAnswer(ref);
         } catch (e) { alert("Call Error: " + e.message); }
     };
+
+    function listenForIncomingCalls() {
+        if(!currentUserId) return;
+        onSnapshot(doc(db, "users", currentUserId), (snap) => {
+            if(!snap.exists()) return;
+            const data = snap.data();
+            if(data.incomingCall && !pc) {
+                incomingCallId = data.incomingCall;
+                const accept = confirm("📹 आपको वीडियो कॉल आ रही है! क्या आप उठाना चाहते हैं?");
+                if(accept) acceptIncomingCall(incomingCallId);
+                else rejectIncomingCall(incomingCallId);
+            }
+        });
+    }
+
+    async function acceptIncomingCall(callId) {
+        try {
+            const ref = doc(db, "callRooms", callId);
+            const snap = await getDoc(ref);
+            if(!snap.exists()) return alert("कॉल उपलब्ध नहीं है");
+            const data = snap.data();
+            await prepareCall(data.type === "video");
+            pc.onicecandidate = async e => { if (e.candidate) await addDoc(collection(ref, "calleeCandidates"), e.candidate.toJSON()); };
+            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await setDoc(ref, { answer: { type: answer.type, sdp: answer.sdp }, status: "answered" }, { merge: true });
+            await setDoc(doc(db, "users", currentUserId), { incomingCall: null }, { merge: true });
+            openPanel('videoPanel');
+            listenCallAnswer(ref);
+        } catch (e) { alert("कॉल उठाने में एरर: " + e.message); }
+    }
+
+    async function rejectIncomingCall(callId) {
+        await setDoc(doc(db, "users", currentUserId), { incomingCall: null }, { merge: true });
+        await setDoc(doc(db, "callRooms", callId), { status: "ended" }, { merge: true });
+    }
+
+    function listenCallAnswer(ref) {
+        onSnapshot(ref, async (snap) => {
+            if(!snap.exists()) return;
+            const data = snap.data();
+            if(data.answer && pc && !pc.currentRemoteDescription) {
+                await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            }
+            if(data.status === "ended") endCall();
+        });
+    }
 
     window.endCall = async function() {
         if(pc) { pc.close(); pc = null; }
@@ -676,15 +724,12 @@ window.loadTracker = function() {
         document.getElementById("localVideo").srcObject = null;
         document.getElementById("remoteVideo").srcObject = null;
     };
-
 </script>
 
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('service-worker.js')
-                .then(reg => console.log('SW Registered'))
-                .catch(err => console.log('SW Error', err));
+            navigator.serviceWorker.register('service-worker.js').catch(err => console.log('SW Error', err));
         });
     }
 </script>
