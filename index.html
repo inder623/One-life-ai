@@ -747,13 +747,6 @@ const rtcConfig = {
         { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }
     ] 
 };
-            urls: "turn:openrelay.metered.ca:443",
-            username: "openrelayproject",
-            credential: "openrelayproject"
-        }
-    ] 
-}; 
- 
     async function prepareCall(video) {
         pc = new RTCPeerConnection(rtcConfig);
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: cameraFacing } : false });
