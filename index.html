@@ -612,7 +612,7 @@
     };
 
     // --- DOCS & GALLERY ---
-    window.downloadDoc = function() {
+window.downloadDoc = function() {
     const name = document.getElementById('docName').value.trim() || "ONE-LIFE-Document";
     const text = document.getElementById('docText').value.trim();
     
@@ -623,7 +623,7 @@
     const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
 
     const pdfHTML = `
-        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; background: #fff;">
             <div style="background: #2678e8; color: white; padding: 15px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
                 <div>
                     <h1 style="margin: 0; font-size: 24px;">∞ ONE LIFE</h1>
@@ -647,26 +647,37 @@
         </div>
     `;
 
+    // स्क्रीन के अंदर ही रखें, लेकिन पारदर्शी (opacity: 0) बनाएं
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = pdfHTML;
     tempDiv.style.position = 'fixed';
-    tempDiv.style.left = '-9999px';
+    tempDiv.style.top = '0';
+    tempDiv.style.left = '0';
     tempDiv.style.width = '210mm';
+    tempDiv.style.zIndex = '-1';
+    tempDiv.style.opacity = '0'; // दिखेगा नहीं, पर कैप्चर हो जाएगा
+    tempDiv.style.pointerEvents = 'none';
     document.body.appendChild(tempDiv);
 
     const opt = {
         margin:       10,
         filename:     name + '.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
+        html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
 
-    html2pdf().set(opt).from(tempDiv).save().then(() => {
-        document.body.removeChild(tempDiv);
-    });
+    // एक छोटा सा इंतजार ताकि DOM अपडेट हो जाए
+    setTimeout(() => {
+        html2pdf().set(opt).from(tempDiv).save().then(() => {
+            document.body.removeChild(tempDiv);
+        }).catch(err => {
+            console.error("PDF Error:", err);
+            document.body.removeChild(tempDiv);
+            alert("PDF बनाने में एरर आई!");
+        });
+    }, 100);
 };
-
     window.handleMediaUpload = function(event) {
         const file = event.target.files[0];
         if(!file) return;
