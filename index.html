@@ -760,21 +760,37 @@ window.downloadDoc = function() {
             listenCallAnswer(ref);
         } catch (e) { alert("Call Error: " + e.message); }
     };
-
+<!-- Incoming Call Popup Panel -->
+<div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
+    <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
+        <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
+        <h2 style="margin: 15px 0 5px; color: white;">Incoming Video Call</h2>
+        <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+            <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                <i class="fas fa-video"></i>
+            </button>
+        </div>
+    </div>
+    </div>
     function listenForIncomingCalls() {
-        if(!currentUserId) return;
-        onSnapshot(doc(db, "users", currentUserId), (snap) => {
-            if(!snap.exists()) return;
-            const data = snap.data();
-            if(data.incomingCall && !pc) {
-                incomingCallId = data.incomingCall;
-                const accept = confirm("📹 आपको वीडियो कॉल आ रही है! क्या आप उठाना चाहते हैं?");
-                if(accept) acceptIncomingCall(incomingCallId);
-                else rejectIncomingCall(incomingCallId);
-            }
-        });
-    }
-
+    if(!currentUserId) return;
+    onSnapshot(doc(db, "users", currentUserId), (snap) => {
+        if(!snap.exists()) return;
+        const data = snap.data();
+        if(data.incomingCall && !pc) {
+            incomingCallId = data.incomingCall;
+            // पुराने confirm() की जगह अपना पैनल खोलें
+            document.getElementById('incomingCallerName').innerText = (data.callerName || "कोई यूजर") + " आपको वीडियो कॉल कर रहे हैं";
+            openPanel('incomingCallPanel');
+        }
+    });
+}
+closePanel('incomingCallPanel');
     async function acceptIncomingCall(callId) {
         try {
             const ref = doc(db, "callRooms", callId);
@@ -792,7 +808,7 @@ window.downloadDoc = function() {
             listenCallAnswer(ref);
         } catch (e) { alert("कॉल उठाने में एरर: " + e.message); }
     }
-
+closePanel('incomingCallPanel');
     async function rejectIncomingCall(callId) {
         await setDoc(doc(db, "users", currentUserId), { incomingCall: null }, { merge: true });
         await setDoc(doc(db, "callRooms", callId), { status: "ended" }, { merge: true });
