@@ -736,9 +736,26 @@
         div.innerHTML = `✅ ${task}`; document.getElementById('taskList').appendChild(div); document.getElementById('taskInput').value = "";
     };
 
-    // --- WEBRTC VIDEO CALLING ---
-    const rtcConfig = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] };
-
+  
+    
+  // --- WEBRTC VIDEO CALLING ---
+const rtcConfig = { 
+    iceServers: [
+        { urls: "stun:stun.l.google.com:19302" },
+        { urls: "stun:stun1.l.google.com:19302" },
+        { 
+            urls: "turn:openrelay.metered.ca:80",
+            username: "openrelayproject",
+            credential: "openrelayproject"
+        },
+        { 
+            urls: "turn:openrelay.metered.ca:443",
+            username: "openrelayproject",
+            credential: "openrelayproject"
+        }
+    ] 
+}; 
+ 
     async function prepareCall(video) {
         pc = new RTCPeerConnection(rtcConfig);
         localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: cameraFacing } : false });
