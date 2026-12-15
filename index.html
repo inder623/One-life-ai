@@ -5,12 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#10172a">
     <title>ONE LIFE App</title>
-    
-    <!-- यह लाइन यहाँ जोड़ें -->
-    
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- jsPDF for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         
@@ -84,6 +83,8 @@
         .group-badge { background: var(--success); color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; margin-left: auto;}
         .new-group-btn { background: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; margin-bottom: 15px;}
         .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 8px; }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
     </style>
 </head>
 <body>
@@ -177,6 +178,24 @@
         <button class="action-btn" style="background: var(--danger);" onclick="endCall()">कॉल काटें</button>
     </div>
 
+    <!-- Incoming Call Popup Panel -->
+    <div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
+        <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
+            <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
+            <h2 style="margin: 15px 0 5px; color: white;">Incoming Video Call</h2>
+            <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
+            
+            <div style="display: flex; gap: 15px; justify-content: center;">
+                <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+                <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
+                    <i class="fas fa-video"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div class="panel" id="sosPanel">
         <div class="panel-head"><button onclick="closePanel('sosPanel')"><i class="fas fa-arrow-left"></i></button><h3>Emergency SOS</h3></div>
         <div class="sos-big-btn" onclick="triggerSOS()">SOS<br><span style="font-size: 14px;">दबाएं</span></div>
@@ -230,7 +249,7 @@
     <div class="panel" id="docPanel">
         <div class="panel-head"><button onclick="closePanel('docPanel')"><i class="fas fa-arrow-left"></i></button><h3>Docs & PDF</h3></div>
         <input type="text" id="docName" placeholder="फाइल का नाम" style="margin-bottom: 10px; width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--tile-bg); color: white;">
-        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें..." style="height: 200px;"></textarea>
+        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें (हिंदी में भी)..." style="height: 200px;"></textarea>
         <button class="action-btn" style="background: var(--primary);" onclick="downloadDoc()"><i class="fas fa-file-pdf"></i> प्रोफेशनल PDF डाउनलोड करें</button>
     </div>
 
@@ -345,7 +364,7 @@
             document.getElementById('main-screen').style.display = 'flex';
             loadUsers();
             loadGroups();
-            listenForIncomingCalls(); // Calls Listener Start
+            listenForIncomingCalls();
         } else {
             signInAnonymously(auth).catch((error) => {
                 clearTimeout(loginTimeout);
@@ -611,102 +630,91 @@
         alert("फोटो कैप्चर हो गई (डेमो)");
     };
 
-    // --- DOCS & GALLERY ---
-window.downloadDoc = function() {
-    const name = document.getElementById('docName').value.trim() || "ONE-LIFE-Document";
-    const text = document.getElementById('docText').value.trim();
-    
-    if(!text) return alert("कृपया पहले कुछ लिखें!");
+    // --- PROFESSIONAL PDF GENERATOR (Canvas Method) ---
+    window.downloadDoc = function() {
+        const name = document.getElementById('docName').value.trim() || "ONE-LIFE-Document";
+        const text = document.getElementById('docText').value.trim();
+        
+        if(!text) return alert("कृपया पहले कुछ लिखें!");
 
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('p', 'mm', 'a4');
 
-    // कैनवास बनाएं (हिंदी सपोर्ट के लिए)
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    canvas.width = 794; // A4 width in pixels at 96 DPI
-    canvas.height = 1123; // A4 height
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 794; 
+        canvas.height = 1123; 
 
-    // बैकग्राउंड सफेद
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // हेडर (नीली पट्टी)
-    ctx.fillStyle = '#2678e8';
-    ctx.fillRect(0, 0, canvas.width, 120);
+        // Header
+        ctx.fillStyle = '#2678e8';
+        ctx.fillRect(0, 0, canvas.width, 120);
 
-    // हेडर टेक्स्ट
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 36px Arial';
-    ctx.fillText('∞ ONE LIFE', 40, 55);
-    ctx.font = '18px Arial';
-    ctx.fillText('Safety & Communication App', 40, 85);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 36px Arial';
+        ctx.fillText('∞ ONE LIFE', 40, 55);
+        ctx.font = '18px Arial';
+        ctx.fillText('Safety & Communication App', 40, 85);
 
-    // तारीख और समय
-    const now = new Date();
-    const dateStr = now.toLocaleDateString('en-GB');
-    const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    ctx.font = '14px Arial';
-    ctx.textAlign = 'right';
-    ctx.fillText(`Generated: ${dateStr}`, canvas.width - 40, 55);
-    ctx.fillText(`${timeStr}`, canvas.width - 40, 80);
-    ctx.textAlign = 'left';
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-GB');
+        const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Generated: ${dateStr}`, canvas.width - 40, 55);
+        ctx.fillText(`${timeStr}`, canvas.width - 40, 80);
+        ctx.textAlign = 'left';
 
-    // टाइटल
-    ctx.fillStyle = '#10172a';
-    ctx.font = 'bold 28px Arial';
-    ctx.fillText(name, 40, 170);
+        // Title
+        ctx.fillStyle = '#10172a';
+        ctx.font = 'bold 28px Arial';
+        ctx.fillText(name, 40, 170);
 
-    // अंडरलाइन
-    ctx.strokeStyle = '#2678e8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(40, 180);
-    ctx.lineTo(canvas.width - 40, 180);
-    ctx.stroke();
+        ctx.strokeStyle = '#2678e8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, 180);
+        ctx.lineTo(canvas.width - 40, 180);
+        ctx.stroke();
 
-    // मुख्य टेक्स्ट (Word Wrap के साथ)
-    ctx.fillStyle = '#333333';
-    ctx.font = '20px Arial';
-    const maxWidth = canvas.width - 80;
-    const lineHeight = 30;
-    let y = 220;
+        // Body
+        ctx.fillStyle = '#333333';
+        ctx.font = '20px Arial';
+        const maxWidth = canvas.width - 80;
+        const lineHeight = 30;
+        let y = 220;
 
-    const words = text.split(' ');
-    let line = '';
+        const words = text.split(' ');
+        let line = '';
 
-    for(let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + ' ';
-        const metrics = ctx.measureText(testLine);
-        const testWidth = metrics.width;
-        if(testWidth > maxWidth && n > 0) {
-            ctx.fillText(line, 40, y);
-            line = words[n] + ' ';
-            y += lineHeight;
-            // अगर पेज खत्म हो रहा है
-            if(y > canvas.height - 100) {
-                // नया कैनवास या नया पेज (यहाँ हम एक ही पेज में रोक रहे हैं)
-                break;
+        for(let n = 0; n < words.length; n++) {
+            const testLine = line + words[n] + ' ';
+            const metrics = ctx.measureText(testLine);
+            const testWidth = metrics.width;
+            if(testWidth > maxWidth && n > 0) {
+                ctx.fillText(line, 40, y);
+                line = words[n] + ' ';
+                y += lineHeight;
+                if(y > canvas.height - 100) break;
+            } else {
+                line = testLine;
             }
-        } else {
-            line = testLine;
         }
-    }
-    ctx.fillText(line, 40, y);
+        ctx.fillText(line, 40, y);
 
-    // फूटर
-    ctx.fillStyle = '#888888';
-    ctx.font = '14px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('Generated by ONE LIFE App • Connect Everyone', canvas.width/2, canvas.height - 40);
+        // Footer
+        ctx.fillStyle = '#888888';
+        ctx.font = '14px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('Generated by ONE LIFE App • Connect Everyone', canvas.width/2, canvas.height - 40);
 
-    // कैनवास को इमेज में बदलें और PDF में डालें
-    const imgData = canvas.toDataURL('image/jpeg', 0.95);
-    doc.addImage(imgData, 'JPEG', 0, 0, 210, 297); // A4 साइज में फिट करें
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+        doc.save(name + '.pdf');
+    };
 
-    // सेव करें
-    doc.save(name + '.pdf');
-};
     window.handleMediaUpload = function(event) {
         const file = event.target.files[0];
         if(!file) return;
@@ -760,38 +768,22 @@ window.downloadDoc = function() {
             listenCallAnswer(ref);
         } catch (e) { alert("Call Error: " + e.message); }
     };
-<!-- Incoming Call Popup Panel -->
-<div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
-    <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
-        <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
-        <h2 style="margin: 15px 0 5px; color: white;">Incoming Video Call</h2>
-        <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
-        
-        <div style="display: flex; gap: 15px; justify-content: center;">
-            <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
-                <i class="fas fa-phone-slash"></i>
-            </button>
-            <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;">
-                <i class="fas fa-video"></i>
-            </button>
-        </div>
-    </div>
-    </div>
+
     function listenForIncomingCalls() {
-    if(!currentUserId) return;
-    onSnapshot(doc(db, "users", currentUserId), (snap) => {
-        if(!snap.exists()) return;
-        const data = snap.data();
-        if(data.incomingCall && !pc) {
-            incomingCallId = data.incomingCall;
-            // पुराने confirm() की जगह अपना पैनल खोलें
-            document.getElementById('incomingCallerName').innerText = (data.callerName || "कोई यूजर") + " आपको वीडियो कॉल कर रहे हैं";
-            openPanel('incomingCallPanel');
-        }
-    });
-}
-closePanel('incomingCallPanel');
-    async function acceptIncomingCall(callId) {
+        if(!currentUserId) return;
+        onSnapshot(doc(db, "users", currentUserId), (snap) => {
+            if(!snap.exists()) return;
+            const data = snap.data();
+            if(data.incomingCall && !pc) {
+                incomingCallId = data.incomingCall;
+                document.getElementById('incomingCallerName').innerText = (data.callerName || "कोई यूजर") + " आपको वीडियो कॉल कर रहे हैं";
+                openPanel('incomingCallPanel');
+            }
+        });
+    }
+
+    window.acceptIncomingCall = async function(callId) {
+        closePanel('incomingCallPanel');
         try {
             const ref = doc(db, "callRooms", callId);
             const snap = await getDoc(ref);
@@ -808,11 +800,12 @@ closePanel('incomingCallPanel');
             listenCallAnswer(ref);
         } catch (e) { alert("कॉल उठाने में एरर: " + e.message); }
     }
-closePanel('incomingCallPanel');
-    async function rejectIncomingCall(callId) {
+
+    window.rejectIncomingCall = async function(callId) {
+        closePanel('incomingCallPanel');
         await setDoc(doc(db, "users", currentUserId), { incomingCall: null }, { merge: true });
         await setDoc(doc(db, "callRooms", callId), { status: "ended" }, { merge: true });
-    }
+    };
 
     function listenCallAnswer(ref) {
         onSnapshot(ref, async (snap) => {
