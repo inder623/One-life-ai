@@ -1,4 +1,4 @@
-uu<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
@@ -190,7 +190,6 @@ uu<!DOCTYPE html>
 
         <button class="action-btn" style="background:#25D366;" onclick="generateFakeChat()"><i class="fas fa-magic"></i> चैट बनाएं (Generate)</button>
         
-        <!-- Preview Area -->
         <div id="fakeChatPreview" style="display:none; margin-top:15px;"></div>
         <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()"><i class="fas fa-download"></i> स्क्रीनशॉट डाउनलोड करें</button>
     </div>
@@ -604,44 +603,44 @@ uu<!DOCTYPE html>
         document.getElementById('downloadFakeBtn').style.display = "block";
     };
 
-  window.downloadFakeChat = function() {
-    const chatDiv = document.getElementById('fakeChatRender');
-    if(!chatDiv) return;
+    window.downloadFakeChat = function() {
+        const chatDiv = document.getElementById('fakeChatRender');
+        if(!chatDiv) return;
 
-    if(!window.html2canvas) {
-        const script = document.createElement('script');
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        script.onload = () => captureFakeChat(chatDiv);
-        document.head.appendChild(script);
-    } else {
-        captureFakeChat(chatDiv);
+        if(!window.html2canvas) {
+            const script = document.createElement('script');
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+            script.onload = () => captureFakeChat(chatDiv);
+            document.head.appendChild(script);
+        } else {
+            captureFakeChat(chatDiv);
+        }
+    };
+
+    function captureFakeChat(chatDiv) {
+        const fileName = 'fake-chat-' + Date.now() + '.png';
+        const originalWidth = chatDiv.style.width;
+        chatDiv.style.width = '400px';
+
+        html2canvas(chatDiv, { 
+            scale: 3, 
+            backgroundColor: null,
+            useCORS: true,
+            logging: false
+        }).then(canvas => {
+            chatDiv.style.width = originalWidth;
+
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }).catch(err => {
+            chatDiv.style.width = originalWidth;
+            alert("डाउनलोड एरर: " + err.message);
+        });
     }
-};
-
-function captureFakeChat(chatDiv) {
-    const fileName = 'fake-chat-' + Date.now() + '.png';
-    const originalWidth = chatDiv.style.width;
-    chatDiv.style.width = '400px';
-
-    html2canvas(chatDiv, { 
-        scale: 3, 
-        backgroundColor: null,
-        useCORS: true,
-        logging: false
-    }).then(canvas => {
-        chatDiv.style.width = originalWidth;
-
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }).catch(err => {
-        chatDiv.style.width = originalWidth;
-        alert("डाउनलोड एरर: " + err.message);
-    });
-}
 
     // --- SOS LOGIC ---
     window.triggerSOS = function() {
