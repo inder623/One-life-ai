@@ -3,8 +3,9 @@
   "short_name": "ONE LIFE",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#10172a",
-  "theme_color": "#10172a",
+  "background_color": "#0b141a",
+  "theme_color": "#008069",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "https://cdn-icons-png.flaticon.com/512/10492/10492031.png",
