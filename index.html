@@ -7,7 +7,6 @@
     <title>ONE LIFE App</title>
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <!-- Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     
@@ -71,7 +70,7 @@
         .input-area input[type="text"] { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--tile-bg); color: var(--text); outline: none; }
         .input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
 
-        textarea, select, input[type="text"], input[type="tel"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; }
+        textarea, select, input[type="text"], input[type="tel"], input[type="date"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; }
         textarea { min-height: 100px; resize: none; }
         .action-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
         
@@ -127,7 +126,7 @@
                 
                 <div class="tile" onclick="openPanel('sosPanel')"><span>🚨</span><b>SOS Alert</b></div>
                 <div class="tile" onclick="openPanel('safetyPanel')"><span>🛡️</span><b>Safety Check</b></div>
-                <div class="tile" onclick="openPanel('trackerPanel')"><span>📍</span><b>Live Tracker</b></div>
+                <div class="tile" onclick="openPanel('agePanel')"><span>🎂</span><b>Age Calculator</b></div>
                 
                 <div class="tile" onclick="openPanel('cameraPanel')"><span>📷</span><b>Camera</b></div>
                 <div class="tile" onclick="openPanel('docPanel')"><span>📄</span><b>Docs & PDF</b></div>
@@ -252,11 +251,18 @@
         <div id="safetyResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-weight: bold; border:1px solid var(--border);"></div>
     </div>
 
-    <div class="panel" id="trackerPanel">
-        <div class="panel-head"><button onclick="closePanel('trackerPanel')"><i class="fas fa-arrow-left"></i></button><h3>Live Tracker</h3></div>
-        <button class="action-btn" style="background: var(--primary);" onclick="loadTracker()"><i class="fas fa-map-marker-alt"></i> मेरी लोकेशन दिखाएं</button>
-        <iframe id="mapFrame" style="width: 100%; height: 300px; border-radius: 10px; border: none; display: none; background: var(--tile-bg);" allowfullscreen="" loading="lazy"></iframe>
-        <div id="trackerStatus" style="text-align: center; color: var(--danger); margin-top: 10px; font-weight: bold;"></div>
+    <!-- AGE CALCULATOR PANEL -->
+    <div class="panel" id="agePanel">
+        <div class="panel-head"><button onclick="closePanel('agePanel')"><i class="fas fa-arrow-left"></i></button><h3>Age Calculator</h3></div>
+        
+        <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जन्मतिथि चुनें और अपनी उम्र देखें:</p>
+        <input type="date" id="dobInput" style="margin-bottom: 15px;">
+        
+        <button class="action-btn" style="background: var(--primary);" onclick="calculateAge()"><i class="fas fa-calculator"></i> उम्र निकालें (Calculate Age)</button>
+        
+        <div id="ageResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-size: 14px; line-height: 1.8; border:1px solid var(--border); display: none;">
+            <!-- Result यहाँ आएगा -->
+        </div>
     </div>
 
     <div class="panel" id="cameraPanel">
@@ -538,113 +544,111 @@
     }
 
     // --- FAKE CHAT GENERATOR LOGIC ---
-let fakeMessages = [];
+    let fakeMessages = [];
 
-window.addFakeMsg = function(side) {
-    const text = document.getElementById('fakeMsgText').value.trim();
-    if(!text) return alert("कृपया मैसेज लिखें!");
-    fakeMessages.push({ text: text, side: side });
-    document.getElementById('fakeMsgText').value = "";
-    renderFakeMsgList();
-};
+    window.addFakeMsg = function(side) {
+        const text = document.getElementById('fakeMsgText').value.trim();
+        if(!text) return alert("कृपया मैसेज लिखें!");
+        fakeMessages.push({ text: text, side: side });
+        document.getElementById('fakeMsgText').value = "";
+        renderFakeMsgList();
+    };
 
-function renderFakeMsgList() {
-    const list = document.getElementById('fakeMsgList');
-    list.innerHTML = "";
-    fakeMessages.forEach((m, index) => {
-        const div = document.createElement('div');
-        div.style.cssText = `padding:8px; margin-bottom:5px; border-radius:8px; font-size:13px; background:${m.side === 'right' ? 'var(--primary)' : 'var(--tile-bg)'}; color:${m.side === 'right' ? 'white' : 'var(--text)'}; text-align:${m.side === 'right' ? 'right' : 'left'};`;
-        div.innerHTML = `${m.text} <span style="cursor:pointer; color:#ffcccc; font-weight:bold; margin-left:8px;" onclick="removeFakeMsg(${index})">✕</span>`;
-        list.appendChild(div);
-    });
-}
+    function renderFakeMsgList() {
+        const list = document.getElementById('fakeMsgList');
+        list.innerHTML = "";
+        fakeMessages.forEach((m, index) => {
+            const div = document.createElement('div');
+            div.style.cssText = `padding:8px; margin-bottom:5px; border-radius:8px; font-size:13px; background:${m.side === 'right' ? 'var(--primary)' : 'var(--tile-bg)'}; color:${m.side === 'right' ? 'white' : 'var(--text)'}; text-align:${m.side === 'right' ? 'right' : 'left'};`;
+            div.innerHTML = `${m.text} <span style="cursor:pointer; color:#ffcccc; font-weight:bold; margin-left:8px;" onclick="removeFakeMsg(${index})">✕</span>`;
+            list.appendChild(div);
+        });
+    }
 
-window.removeFakeMsg = function(index) {
-    fakeMessages.splice(index, 1);
-    renderFakeMsgList();
-};
+    window.removeFakeMsg = function(index) {
+        fakeMessages.splice(index, 1);
+        renderFakeMsgList();
+    };
 
-window.generateFakeChat = function() {
-    const name1 = document.getElementById('fakeName1').value.trim() || "User 1";
-    const name2 = document.getElementById('fakeName2').value.trim() || "User 2";
-    if(fakeMessages.length === 0) return alert("कम से कम एक मैसेज जोड़ें!");
+    window.generateFakeChat = function() {
+        const name1 = document.getElementById('fakeName1').value.trim() || "User 1";
+        const name2 = document.getElementById('fakeName2').value.trim() || "User 2";
+        if(fakeMessages.length === 0) return alert("कम से कम एक मैसेज जोड़ें!");
 
-    const preview = document.getElementById('fakeChatPreview');
-    preview.style.display = "block";
-    
-    let msgsHTML = "";
-    fakeMessages.forEach(m => {
-        const isRight = m.side === 'right';
-        msgsHTML += `
-            <div style="display:flex; justify-content:${isRight ? 'flex-end' : 'flex-start'}; margin-bottom:8px;">
-                <div style="background:${isRight ? '#DCF8C6' : '#ffffff'}; color:#000; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
-                    ${m.text}
-                    <div style="font-size:10px; color:#777; text-align:right; margin-top:2px;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+        const preview = document.getElementById('fakeChatPreview');
+        preview.style.display = "block";
+        
+        let msgsHTML = "";
+        fakeMessages.forEach(m => {
+            const isRight = m.side === 'right';
+            msgsHTML += `
+                <div style="display:flex; justify-content:${isRight ? 'flex-end' : 'flex-start'}; margin-bottom:8px;">
+                    <div style="background:${isRight ? '#DCF8C6' : '#ffffff'}; color:#000; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
+                        ${m.text}
+                        <div style="font-size:10px; color:#777; text-align:right; margin-top:2px;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                    </div>
+                </div>
+            `;
+        });
+
+        // Full Screen Design (Height 100vh)
+        preview.innerHTML = `
+            <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif; width: 100%; height: 100vh; display: flex; flex-direction: column;">
+                
+                <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px; flex-shrink: 0;">
+                    <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
+                    <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
+                </div>
+
+                <div style="padding:12px; background:#EFEAE2; flex: 1; overflow-y: auto;">
+                    ${msgsHTML}
+                </div>
+
+                <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px; flex-shrink: 0;">
+                    <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
+                    <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
                 </div>
             </div>
         `;
-    });
+        document.getElementById('downloadFakeBtn').style.display = "block";
+    };
 
-    // Full Screen Design (Height 100vh)
-    preview.innerHTML = `
-        <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif; width: 100%; height: 100vh; display: flex; flex-direction: column;">
-            
-            <!-- Header -->
-            <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px; flex-shrink: 0;">
-                <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
-                <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
-            </div>
+    window.downloadFakeChat = function() {
+        const chatDiv = document.getElementById('fakeChatRender');
+        if(!chatDiv) return;
 
-            <!-- Chat Area (बीच का हिस्सा जो खाली जगह भर देगा) -->
-            <div style="padding:12px; background:#EFEAE2; flex: 1; overflow-y: auto;">
-                ${msgsHTML}
-            </div>
+        if(!window.html2canvas) {
+            const script = document.createElement('script');
+            script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+            script.onload = () => captureFakeChat(chatDiv);
+            document.head.appendChild(script);
+        } else {
+            captureFakeChat(chatDiv);
+        }
+    };
 
-            <!-- Input Box -->
-            <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px; flex-shrink: 0;">
-                <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
-                <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
-            </div>
-        </div>
-    `;
-    document.getElementById('downloadFakeBtn').style.display = "block";
-};
+    function captureFakeChat(chatDiv) {
+        const fileName = 'fake-chat-' + Date.now() + '.png';
 
-window.downloadFakeChat = function() {
-    const chatDiv = document.getElementById('fakeChatRender');
-    if(!chatDiv) return;
-
-    if(!window.html2canvas) {
-        const script = document.createElement('script');
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        script.onload = () => captureFakeChat(chatDiv);
-        document.head.appendChild(script);
-    } else {
-        captureFakeChat(chatDiv);
+        html2canvas(chatDiv, { 
+            scale: 3, 
+            backgroundColor: '#ffffff',
+            useCORS: true,
+            logging: false,
+            width: chatDiv.offsetWidth,
+            height: chatDiv.offsetHeight
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = canvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }).catch(err => {
+            alert("डाउनलोड एरर: " + err.message);
+        });
     }
-};
 
-function captureFakeChat(chatDiv) {
-    const fileName = 'fake-chat-' + Date.now() + '.png';
-
-    html2canvas(chatDiv, { 
-        scale: 3, 
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-        width: chatDiv.offsetWidth,
-        height: chatDiv.offsetHeight
-    }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = canvas.toDataURL('image/png');
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }).catch(err => {
-        alert("डाउनलोड एरर: " + err.message);
-    });
-}
     // --- SOS LOGIC ---
     window.triggerSOS = function() {
         const status = document.getElementById('sosStatus');
@@ -718,27 +722,54 @@ function captureFakeChat(chatDiv) {
         }
     };
 
-    // --- TRACKER ---
-    window.loadTracker = function() {
-        const mapFrame = document.getElementById('mapFrame');
-        const status = document.getElementById('trackerStatus');
-        status.innerText = "लोकेशन खोजी जा रही है...";
-        status.style.color = "var(--primary)";
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const lat = position.coords.latitude; const lng = position.coords.longitude;
-                    mapFrame.src = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-                    mapFrame.style.display = "block";
-                    status.innerText = `✅ लोकेशन मिल गई!`;
-                    status.style.color = "var(--success)";
-                }, 
-                (error) => {
-                    status.innerText = "⚠️ लोकेशन नहीं मिली। कृपया Allow (अनुमति) दबाएं या GPS चालू करें।";
-                    status.style.color = "var(--danger)";
-                }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
+    // --- AGE CALCULATOR LOGIC ---
+    window.calculateAge = function() {
+        const dob = document.getElementById('dobInput').value;
+        const result = document.getElementById('ageResult');
+        
+        if(!dob) return alert("कृपया पहले अपनी जन्मतिथि चुनें!");
+        
+        const birthDate = new Date(dob);
+        const today = new Date();
+        
+        if(birthDate > today) return alert("जन्मतिथि भविष्य में नहीं हो सकती!");
+
+        let age = today.getFullYear() - birthDate.getFullYear();
+        let m = today.getMonth() - birthDate.getMonth();
+        let d = today.getDate() - birthDate.getDate();
+
+        if (d < 0) {
+            m--;
+            const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+            d += prevMonth.getDate();
         }
+        if (m < 0) {
+            age--;
+            m += 12;
+        }
+
+        const diffTime = Math.abs(today - birthDate);
+        const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        const totalHours = Math.floor(diffTime / (1000 * 60 * 60));
+        const totalMinutes = Math.floor(diffTime / (1000 * 60));
+
+        let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+        if (nextBirthday < today) {
+            nextBirthday.setFullYear(today.getFullYear() + 1);
+        }
+        const daysToNextBirthday = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
+
+        result.style.display = "block";
+        result.innerHTML = `
+            <h4 style="color:var(--primary); margin-bottom:10px;">🎉 आपकी उम्र:</h4>
+            <p><b>${age} साल, ${m} महीने, ${d} दिन</b></p>
+            <hr style="border:0.5px solid var(--border); margin:10px 0;">
+            <p>📅 कुल दिन: <b>${totalDays.toLocaleString()}</b></p>
+            <p>⏰ कुल घंटे: <b>${totalHours.toLocaleString()}</b></p>
+            <p>⏱️ कुल मिनट: <b>${totalMinutes.toLocaleString()}</b></p>
+            <hr style="border:0.5px solid var(--border); margin:10px 0;">
+            <p>🎂 अगले जन्मदिन में: <b>${daysToNextBirthday} दिन</b> बाकी</p>
+        `;
     };
 
     // --- CAMERA ---
