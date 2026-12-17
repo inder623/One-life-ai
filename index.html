@@ -538,110 +538,113 @@
     }
 
     // --- FAKE CHAT GENERATOR LOGIC ---
-    let fakeMessages = [];
+let fakeMessages = [];
 
-    window.addFakeMsg = function(side) {
-        const text = document.getElementById('fakeMsgText').value.trim();
-        if(!text) return alert("कृपया मैसेज लिखें!");
-        fakeMessages.push({ text: text, side: side });
-        document.getElementById('fakeMsgText').value = "";
-        renderFakeMsgList();
-    };
+window.addFakeMsg = function(side) {
+    const text = document.getElementById('fakeMsgText').value.trim();
+    if(!text) return alert("कृपया मैसेज लिखें!");
+    fakeMessages.push({ text: text, side: side });
+    document.getElementById('fakeMsgText').value = "";
+    renderFakeMsgList();
+};
 
-    function renderFakeMsgList() {
-        const list = document.getElementById('fakeMsgList');
-        list.innerHTML = "";
-        fakeMessages.forEach((m, index) => {
-            const div = document.createElement('div');
-            div.style.cssText = `padding:8px; margin-bottom:5px; border-radius:8px; font-size:13px; background:${m.side === 'right' ? 'var(--primary)' : 'var(--tile-bg)'}; color:${m.side === 'right' ? 'white' : 'var(--text)'}; text-align:${m.side === 'right' ? 'right' : 'left'};`;
-            div.innerHTML = `${m.text} <span style="cursor:pointer; color:#ffcccc; font-weight:bold; margin-left:8px;" onclick="removeFakeMsg(${index})">✕</span>`;
-            list.appendChild(div);
-        });
-    }
+function renderFakeMsgList() {
+    const list = document.getElementById('fakeMsgList');
+    list.innerHTML = "";
+    fakeMessages.forEach((m, index) => {
+        const div = document.createElement('div');
+        div.style.cssText = `padding:8px; margin-bottom:5px; border-radius:8px; font-size:13px; background:${m.side === 'right' ? 'var(--primary)' : 'var(--tile-bg)'}; color:${m.side === 'right' ? 'white' : 'var(--text)'}; text-align:${m.side === 'right' ? 'right' : 'left'};`;
+        div.innerHTML = `${m.text} <span style="cursor:pointer; color:#ffcccc; font-weight:bold; margin-left:8px;" onclick="removeFakeMsg(${index})">✕</span>`;
+        list.appendChild(div);
+    });
+}
 
-    window.removeFakeMsg = function(index) {
-        fakeMessages.splice(index, 1);
-        renderFakeMsgList();
-    };
+window.removeFakeMsg = function(index) {
+    fakeMessages.splice(index, 1);
+    renderFakeMsgList();
+};
 
-    window.generateFakeChat = function() {
-        const name1 = document.getElementById('fakeName1').value.trim() || "User 1";
-        const name2 = document.getElementById('fakeName2').value.trim() || "User 2";
-        if(fakeMessages.length === 0) return alert("कम से कम एक मैसेज जोड़ें!");
+window.generateFakeChat = function() {
+    const name1 = document.getElementById('fakeName1').value.trim() || "User 1";
+    const name2 = document.getElementById('fakeName2').value.trim() || "User 2";
+    if(fakeMessages.length === 0) return alert("कम से कम एक मैसेज जोड़ें!");
 
-        const preview = document.getElementById('fakeChatPreview');
-        preview.style.display = "block";
-        
-        let msgsHTML = "";
-        fakeMessages.forEach(m => {
-            const isRight = m.side === 'right';
-            msgsHTML += `
-                <div style="display:flex; justify-content:${isRight ? 'flex-end' : 'flex-start'}; margin-bottom:8px;">
-                    <div style="background:${isRight ? '#DCF8C6' : '#ffffff'}; color:#000; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
-                        ${m.text}
-                        <div style="font-size:10px; color:#777; text-align:right; margin-top:2px;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-                    </div>
-                </div>
-            `;
-        });
-
-        preview.innerHTML = `
-            <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif;">
-                <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px;">
-                    <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
-                    <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
-                </div>
-                <div style="padding:12px; background:#EFEAE2; min-height:200px;">
-                    ${msgsHTML}
-                </div>
-                <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px;">
-                    <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
-                    <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
+    const preview = document.getElementById('fakeChatPreview');
+    preview.style.display = "block";
+    
+    let msgsHTML = "";
+    fakeMessages.forEach(m => {
+        const isRight = m.side === 'right';
+        msgsHTML += `
+            <div style="display:flex; justify-content:${isRight ? 'flex-end' : 'flex-start'}; margin-bottom:8px;">
+                <div style="background:${isRight ? '#DCF8C6' : '#ffffff'}; color:#000; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
+                    ${m.text}
+                    <div style="font-size:10px; color:#777; text-align:right; margin-top:2px;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
                 </div>
             </div>
         `;
-        document.getElementById('downloadFakeBtn').style.display = "block";
-    };
+    });
 
-    window.downloadFakeChat = function() {
-        const chatDiv = document.getElementById('fakeChatRender');
-        if(!chatDiv) return;
+    // Full Screen Design (Height 100vh)
+    preview.innerHTML = `
+        <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif; width: 100%; height: 100vh; display: flex; flex-direction: column;">
+            
+            <!-- Header -->
+            <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px; flex-shrink: 0;">
+                <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
+                <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
+            </div>
 
-        if(!window.html2canvas) {
-            const script = document.createElement('script');
-            script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-            script.onload = () => captureFakeChat(chatDiv);
-            document.head.appendChild(script);
-        } else {
-            captureFakeChat(chatDiv);
-        }
-    };
+            <!-- Chat Area (बीच का हिस्सा जो खाली जगह भर देगा) -->
+            <div style="padding:12px; background:#EFEAE2; flex: 1; overflow-y: auto;">
+                ${msgsHTML}
+            </div>
 
-    function captureFakeChat(chatDiv) {
-        const fileName = 'fake-chat-' + Date.now() + '.png';
-        const originalWidth = chatDiv.style.width;
-        chatDiv.style.width = '400px';
+            <!-- Input Box -->
+            <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px; flex-shrink: 0;">
+                <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
+                <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
+            </div>
+        </div>
+    `;
+    document.getElementById('downloadFakeBtn').style.display = "block";
+};
 
-        html2canvas(chatDiv, { 
-            scale: 3, 
-            backgroundColor: null,
-            useCORS: true,
-            logging: false
-        }).then(canvas => {
-            chatDiv.style.width = originalWidth;
+window.downloadFakeChat = function() {
+    const chatDiv = document.getElementById('fakeChatRender');
+    if(!chatDiv) return;
 
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = canvas.toDataURL('image/png');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }).catch(err => {
-            chatDiv.style.width = originalWidth;
-            alert("डाउनलोड एरर: " + err.message);
-        });
+    if(!window.html2canvas) {
+        const script = document.createElement('script');
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+        script.onload = () => captureFakeChat(chatDiv);
+        document.head.appendChild(script);
+    } else {
+        captureFakeChat(chatDiv);
     }
+};
 
+function captureFakeChat(chatDiv) {
+    const fileName = 'fake-chat-' + Date.now() + '.png';
+
+    html2canvas(chatDiv, { 
+        scale: 3, 
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        logging: false,
+        width: chatDiv.offsetWidth,
+        height: chatDiv.offsetHeight
+    }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }).catch(err => {
+        alert("डाउनलोड एरर: " + err.message);
+    });
+}
     // --- SOS LOGIC ---
     window.triggerSOS = function() {
         const status = document.getElementById('sosStatus');
