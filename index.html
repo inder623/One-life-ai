@@ -7,8 +7,11 @@
     <title>ONE LIFE App</title>
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
@@ -35,9 +38,11 @@
         #main-screen { display: none; flex-direction: column; height: 100%; }
         header { background-color: var(--panel-bg); padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         
+        /* Professional Digital Logo */
         .logo-container { display: flex; align-items: center; gap: 10px; }
-        .logo-container img { width: 38px; height: 38px; border-radius: 10px; box-shadow: 0 0 10px rgba(38,120,232,0.4); }
-        .logo-container h2 { color: var(--text); margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 1px;}
+        .pro-logo { width: 38px; height: 38px; background: linear-gradient(135deg, #2678e8, #00e5ff); border-radius: 10px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(38,120,232,0.6); }
+        .pro-logo i { color: white; font-size: 20px; }
+        .logo-container h2 { color: var(--text); margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;}
         
         .header-actions { display: flex; align-items: center; gap: 10px; }
         .header-actions button { background: var(--tile-bg); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
@@ -92,6 +97,8 @@
         .new-group-btn { background: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; margin-bottom: 15px;}
         .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border);}
 
+        #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
     </style>
 </head>
@@ -106,7 +113,7 @@
     <div id="main-screen">
         <header>
             <div class="logo-container">
-                <img src="https://cdn-icons-png.flaticon.com/512/10616/10616908.png" alt="Logo">
+                <div class="pro-logo"><i class="fas fa-infinity"></i></div>
                 <h2>ONE LIFE</h2>
             </div>
             <div class="header-actions">
@@ -128,7 +135,7 @@
                 <div class="tile" onclick="openPanel('safetyPanel')"><span>🛡️</span><b>Safety Check</b></div>
                 <div class="tile" onclick="openPanel('agePanel')"><span>🎂</span><b>Age Calculator</b></div>
                 
-                <div class="tile" onclick="openPanel('cameraPanel')"><span>📷</span><b>Camera</b></div>
+                <div class="tile" onclick="openPanel('qrPanel')"><span>📷</span><b>QR Scanner</b></div>
                 <div class="tile" onclick="openPanel('docPanel')"><span>📄</span><b>Docs & PDF</b></div>
                 <div class="tile" onclick="openPanel('galleryPanel')"><span>🖼️</span><b>Photos/Videos</b></div>
                 
@@ -254,22 +261,19 @@
     <!-- AGE CALCULATOR PANEL -->
     <div class="panel" id="agePanel">
         <div class="panel-head"><button onclick="closePanel('agePanel')"><i class="fas fa-arrow-left"></i></button><h3>Age Calculator</h3></div>
-        
         <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जन्मतिथि चुनें और अपनी उम्र देखें:</p>
         <input type="date" id="dobInput" style="margin-bottom: 15px;">
-        
         <button class="action-btn" style="background: var(--primary);" onclick="calculateAge()"><i class="fas fa-calculator"></i> उम्र निकालें (Calculate Age)</button>
-        
-        <div id="ageResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-size: 14px; line-height: 1.8; border:1px solid var(--border); display: none;">
-            <!-- Result यहाँ आएगा -->
-        </div>
+        <div id="ageResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-size: 14px; line-height: 1.8; border:1px solid var(--border); display: none;"></div>
     </div>
 
-    <div class="panel" id="cameraPanel">
-        <div class="panel-head"><button onclick="closePanel('cameraPanel')"><i class="fas fa-arrow-left"></i></button><h3>Camera</h3></div>
-        <video id="camera-video" autoplay playsinline style="width: 100%; border-radius: 10px; background: #000; display: none; margin-bottom: 10px;"></video>
-        <button id="openCamBtn" class="action-btn" style="background: var(--primary);" onclick="startCamera()">कैमरा खोलें</button>
-        <button id="captureBtn" class="action-btn" style="background: var(--danger); display: none;" onclick="capturePhoto()">फोटो खींचें</button>
+    <!-- QR SCANNER PANEL -->
+    <div class="panel" id="qrPanel">
+        <div class="panel-head"><button onclick="closePanel('qrPanel')"><i class="fas fa-arrow-left"></i></button><h3>QR Code Scanner</h3></div>
+        <div id="qr-reader"></div>
+        <div id="qr-result" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); word-break:break-all; font-size:14px;">QR कोड स्कैन करें...</div>
+        <button id="qr-start-btn" class="action-btn" style="background:var(--primary);" onclick="startQRScanner()">स्कैनर शुरू करें</button>
+        <button id="qr-stop-btn" class="action-btn" style="background:var(--danger); display:none;" onclick="stopQRScanner()">स्कैनर बंद करें</button>
     </div>
 
     <div class="panel" id="docPanel">
@@ -357,6 +361,7 @@
     let pc = null, localStream = null, callId = null, cameraFacing = "user";
     let selectedGroupMembers = [];
     let incomingCallId = null;
+    let qrScanner = null;
 
     // --- THEME TOGGLE LOGIC ---
     window.toggleTheme = function() {
@@ -591,19 +596,15 @@
             `;
         });
 
-        // Full Screen Design (Height 100vh)
         preview.innerHTML = `
             <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif; width: 100%; height: 100vh; display: flex; flex-direction: column;">
-                
                 <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px; flex-shrink: 0;">
                     <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
                     <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
                 </div>
-
                 <div style="padding:12px; background:#EFEAE2; flex: 1; overflow-y: auto;">
                     ${msgsHTML}
                 </div>
-
                 <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px; flex-shrink: 0;">
                     <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
                     <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
@@ -772,26 +773,43 @@
         `;
     };
 
-    // --- CAMERA ---
-    let stream = null;
-    window.startCamera = async function() {
-        try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-            document.getElementById('camera-video').srcObject = stream;
-            document.getElementById('camera-video').style.display = 'block';
-            document.getElementById('openCamBtn').style.display = 'none';
-            document.getElementById('captureBtn').style.display = 'block';
-        } catch (e) { alert("कैमरा नहीं खुला!"); }
-    };
-    window.capturePhoto = function() {
-        if(stream) stream.getTracks().forEach(t => t.stop());
-        document.getElementById('camera-video').style.display = 'none';
-        document.getElementById('captureBtn').style.display = 'none';
-        document.getElementById('openCamBtn').style.display = 'block';
-        alert("फोटो कैप्चर हो गई (डेमो)");
+    // --- QR CODE SCANNER LOGIC ---
+    window.startQRScanner = function() {
+        if(!qrScanner) {
+            qrScanner = new Html5Qrcode("qr-reader");
+        }
+        document.getElementById('qr-start-btn').style.display = 'none';
+        document.getElementById('qr-stop-btn').style.display = 'block';
+        document.getElementById('qr-result').innerText = "कैमरा शुरू हो रहा है...";
+
+        qrScanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 250, height: 250 } },
+            (decodedText) => {
+                document.getElementById('qr-result').innerHTML = `✅ <b>स्कैन परिणाम:</b><br><span style="color:var(--primary);">${decodedText}</span>`;
+                // अगर लिंक है तो खोलने का ऑप्शन दें
+                if(decodedText.startsWith("http")) {
+                    document.getElementById('qr-result').innerHTML += `<br><br><a href="${decodedText}" target="_blank" style="color:var(--success); font-weight:bold;">🔗 लिंक खोलें</a>`;
+                }
+                stopQRScanner();
+            },
+            (errorMessage) => { /* स्कैनिंग जारी रहे */ }
+        ).catch(err => {
+            alert("QR स्कैनर एरर: " + err);
+            stopQRScanner();
+        });
     };
 
-    // --- PROFESSIONAL PDF GENERATOR (Canvas Method) ---
+    window.stopQRScanner = function() {
+        if(qrScanner) {
+            qrScanner.stop().then(() => {
+                document.getElementById('qr-start-btn').style.display = 'block';
+                document.getElementById('qr-stop-btn').style.display = 'none';
+            }).catch(err => console.log("QR Stop Error:", err));
+        }
+    };
+
+    // --- PROFESSIONAL PDF GENERATOR ---
     window.downloadDoc = function() {
         const name = document.getElementById('docName').value.trim() || "ONE-LIFE-Document";
         const text = document.getElementById('docText').value.trim();
