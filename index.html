@@ -3,107 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#10172a">
-    <title>ONE LIFE App - All India Application Writer</title>
+    <meta name="theme-color" content="#008069">
+    <title>ONE LIFE - WhatsApp Style</title>
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    
-    <!-- Libraries -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; transition: background 0.2s, color 0.2s; }
         
         :root { 
-            --bg: #10172a; --panel-bg: #18243d; --tile-bg: #1c2a46; 
-            --text: #ffffff; --text-muted: #aab8ce; --primary: #2678e8; 
-            --success: #168d62; --danger: #c73545; --border: #304568;
+            --wa-header: #1f2c34; --bg: #0b141a; --panel-bg: #111b21; 
+            --tile-bg: #202c33; --text: #e9edef; --text-muted: #8696a0; 
+            --accent: #00a884; --sent: #005c4b; --received: #202c33; 
+            --danger: #f15c6d; --border: #222d34;
         }
 
         body.light-mode { 
-            --bg: #f4f7fb; --panel-bg: #ffffff; --tile-bg: #ffffff; 
-            --text: #10172a; --text-muted: #5b6b82; --primary: #2678e8; 
-            --success: #168d62; --danger: #c73545; --border: #dce4f0;
+            --wa-header: #008069; --bg: #efeae2; --panel-bg: #ffffff; 
+            --tile-bg: #ffffff; --text: #111b21; --text-muted: #667781; 
+            --accent: #008069; --sent: #d9fdd3; --received: #ffffff; 
+            --danger: #d9534f; --border: #e0e0e0;
         }
 
         body { background-color: var(--bg); color: var(--text); height: 100vh; height: 100dvh; overflow: hidden; display: flex; justify-content: center; align-items: center;}
-        .app-container { width: 100%; max-width: 500px; height: 100%; height: 100dvh; max-height: 100vh; background-color: var(--bg); display: flex; flex-direction: column; position: relative; overflow: hidden;}
+        .app-container { width: 100%; max-width: 500px; height: 100%; height: 100dvh; background: var(--bg); display: flex; flex-direction: column; position: relative; overflow: hidden;}
         
-        #loading-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; }
-        .spinner { border: 4px solid var(--border); border-top: 4px solid var(--primary); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px;}
+        #loading-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; background: var(--bg); }
+        .spinner { border: 4px solid var(--border); border-top: 4px solid var(--accent); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin-bottom: 15px;}
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
         #main-screen { display: none; flex-direction: column; height: 100%; }
-        header { background-color: var(--panel-bg); padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
         
+        /* WhatsApp Header */
+        header { background-color: var(--wa-header); color: white; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 5px rgba(0,0,0,0.2); }
         .logo-container { display: flex; align-items: center; gap: 10px; }
-        .pro-logo { width: 38px; height: 38px; background: linear-gradient(135deg, #2678e8, #00e5ff); border-radius: 10px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(38,120,232,0.6); }
-        .pro-logo i { color: white; font-size: 20px; }
-        .logo-container h2 { color: var(--text); margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;}
+        .pro-logo { width: 36px; height: 36px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        .pro-logo i { color: white; font-size: 18px; }
+        .logo-container h2 { color: white; font-size: 19px; font-weight: 600; letter-spacing: 0.5px;}
         
-        .header-actions { display: flex; align-items: center; gap: 10px; }
-        .header-actions button { background: var(--tile-bg); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
-        .header-actions button:active { transform: scale(0.9); }
-        
-        main { padding: 14px; flex: 1; overflow-y: auto; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .tile { background: var(--tile-bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px 5px; text-align: center; min-height: 100px; cursor: pointer; color: var(--text); transition: 0.2s; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);}
-        .tile:hover { border-color: var(--primary); transform: translateY(-2px); }
-        .tile:active { transform: scale(0.95); }
-        .tile span { display: block; font-size: 28px; margin-bottom: 8px; }
-        .tile b { font-size: 12px; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .header-actions button { background: none; border: none; color: white; font-size: 18px; cursor: pointer; width: 36px; height: 36px; border-radius: 50%; display: flex; justify-content: center; align-items: center;}
+        .header-actions button:active { background: rgba(255,255,255,0.15); }
 
-        .panel { display: none; position: absolute; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; padding: 15px; flex-direction: column; animation: fadeIn 0.2s ease-in-out;}
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        main { padding: 12px; flex: 1; overflow-y: auto; padding-bottom: 70px; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .tile { background: var(--tile-bg); border-radius: 14px; padding: 18px 5px; text-align: center; min-height: 95px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.15);}
+        .tile:active { transform: scale(0.96); }
+        .tile span { display: block; font-size: 26px; margin-bottom: 6px; }
+        .tile b { font-size: 12px; color: var(--text); }
+
+        /* WhatsApp Bottom Nav */
+        .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: var(--panel-bg); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 20; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 11px; gap: 3px; cursor: pointer; }
+        .nav-item.active { color: var(--accent); font-weight: bold; }
+        .nav-item i { font-size: 20px; }
+
+        /* Panels */
+        .panel { display: none; position: absolute; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; padding: 12px; flex-direction: column; }
         .panel.show { display: flex; }
-        .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; background: var(--panel-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border);}
-        .panel-head button { background: none; border: none; color: var(--primary); font-size: 20px; cursor: pointer; }
-        .panel-head h3 { flex: 1; font-size: 17px; }
+        .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; background: var(--wa-header); color: white; padding: 10px 12px; border-radius: 10px; }
+        .panel-head button { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+        .panel-head h3 { flex: 1; font-size: 17px; font-weight: 600; }
 
-        .user-item { padding: 15px; background: var(--tile-bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
-        .user-avatar { width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        /* Chat List & Bubbles */
+        .user-item { padding: 12px; background: var(--tile-bg); border-radius: 10px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 42px; height: 42px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
         
-        .chat-box { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; background: var(--panel-bg); border-radius: 10px; border: 1px solid var(--border);}
-        .message { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 15px; word-wrap: break-word; }
-        .message.sent { background: var(--primary); color: white; align-self: flex-end; border-bottom-right-radius: 0; }
-        .message.received { background: var(--tile-bg); color: var(--text); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 0; }
+        .chat-box { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; background: #0b141a; border-radius: 10px;}
+        body.light-mode .chat-box { background: #e5ddd5; }
+        .message { max-width: 80%; padding: 8px 12px; border-radius: 10px; font-size: 14.5px; word-wrap: break-word; color: var(--text); }
+        .message.sent { background: var(--sent); align-self: flex-end; border-bottom-right-radius: 2px; }
+        body.light-mode .message.sent { color: #111b21; }
+        .message.received { background: var(--received); align-self: flex-start; border-bottom-left-radius: 2px; }
         
-        .input-area { display: flex; gap: 8px; padding: 10px 0; }
-        .input-area input[type="text"] { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--tile-bg); color: var(--text); outline: none; }
-        .input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        .input-area { display: flex; gap: 8px; padding: 8px 0; }
+        .input-area input[type="text"] { flex: 1; padding: 12px 15px; border: none; border-radius: 25px; background: var(--tile-bg); color: var(--text); outline: none; }
+        .input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--accent); color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 18px;}
 
         textarea, select, input[type="text"], input[type="tel"], input[type="date"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; }
         textarea { min-height: 80px; resize: none; }
-        .action-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
+        .action-btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white; background: var(--accent); font-size: 15px;}
         
-        .sos-big-btn { width: 150px; height: 150px; border-radius: 50%; background: var(--danger); color: white; font-size: 30px; font-weight: bold; border: 8px solid #ffcccc; margin: 10px auto; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.5); }
-        .sos-big-btn:active { transform: scale(0.95); }
-        
+        .sos-big-btn { width: 150px; height: 150px; border-radius: 50%; background: var(--danger); color: white; font-size: 30px; font-weight: bold; border: 8px solid rgba(255,255,255,0.2); margin: 10px auto; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         .sos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-        .call-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--tile-bg); padding: 15px 5px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: bold; margin-bottom: 10px; border: 1px solid var(--border); font-size: 14px;}
-        .call-btn i { font-size: 20px; margin-bottom: 5px; }
-        .call-btn.police i { color: #2980b9; }
-        .call-btn.ambulance i { color: var(--danger); }
-        
+        .call-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--tile-bg); padding: 14px 5px; border-radius: 10px; text-decoration: none; color: var(--text); font-weight: bold; border: 1px solid var(--border); font-size: 13px;}
         .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
         .share-btn { padding: 12px; border-radius: 10px; border: none; font-weight: bold; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
         .wa-btn { background: #25D366; }
-        .sms-btn { background: var(--primary); }
-        
-        .group-badge { background: var(--success); color: white; padding: 2px 8px; border-radius: 12px; font-size: 10px; margin-left: auto;}
-        .new-group-btn { background: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; margin-bottom: 15px;}
-        .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border);}
-
-        #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
-
-        /* Application Writer Quick Chips */
+        .new-group-btn { background: var(--accent); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-size: 13px; cursor: pointer; margin-bottom: 12px; }
+        .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 10px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 6px; }
         .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
         .chip { background: var(--tile-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 15px; font-size: 11px; cursor: pointer; }
-        .chip:active { background: var(--primary); color: white; }
-
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -121,33 +115,41 @@
                 <h2>ONE LIFE</h2>
             </div>
             <div class="header-actions">
-                <button onclick="toggleTheme()" id="themeBtn"><i class="fas fa-sun"></i></button>
-                <button onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+                <button onclick="installApp()" title="Install App"><i class="fas fa-download"></i></button>
+                <button onclick="toggleTheme()" id="themeBtn" title="Theme"><i class="fas fa-sun"></i></button>
+                <button onclick="logout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
             </div>
         </header>
 
         <main>
-            <h3 style="margin-bottom: 10px;">Welcome to ONE LIFE</h3>
-            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">All India Application & Safety App</p>
+            <h3 style="margin-bottom: 8px; font-size:18px;">Welcome to ONE LIFE</h3>
+            <p style="color: var(--text-muted); font-size: 12px; margin-bottom: 14px;">WhatsApp Style All-in-One App</p>
 
             <div class="grid">
                 <div class="tile" onclick="openPanel('usersPanel')"><span>💬</span><b>My Chat</b></div>
                 <div class="tile" onclick="openPanel('fakeChatPanel')"><span>🎭</span><b>Fake Chat</b></div>
-                <div class="tile" onclick="openPanel('appWriterPanel')"><span>📝</span><b>Application Writer</b></div>
+                <div class="tile" onclick="openPanel('appWriterPanel')"><span>📝</span><b>Application</b></div>
                 
                 <div class="tile" onclick="openPanel('sosPanel')"><span>🚨</span><b>SOS Alert</b></div>
                 <div class="tile" onclick="openPanel('safetyPanel')"><span>🛡️</span><b>Safety Check</b></div>
-                <div class="tile" onclick="openPanel('agePanel')"><span>🎂</span><b>Age Calculator</b></div>
+                <div class="tile" onclick="openPanel('agePanel')"><span>🎂</span><b>Age Calc</b></div>
                 
                 <div class="tile" onclick="openPanel('qrPanel')"><span>📷</span><b>QR Scanner</b></div>
                 <div class="tile" onclick="openPanel('docPanel')"><span>📄</span><b>Docs & PDF</b></div>
-                <div class="tile" onclick="openPanel('galleryPanel')"><span>🖼️</span><b>Photos/Videos</b></div>
+                <div class="tile" onclick="openPanel('galleryPanel')"><span>🖼️</span><b>Photos</b></div>
                 
                 <div class="tile" onclick="openPanel('notesPanel')"><span>📝</span><b>My Notes</b></div>
                 <div class="tile" onclick="openPanel('tasksPanel')"><span>✅</span><b>My Tasks</b></div>
                 <div class="tile" onclick="openPanel('translatePanel')"><span>🌐</span><b>Translate</b></div>
             </div>
         </main>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="closeAllPanels()"><i class="fas fa-home"></i>Home</div>
+            <div class="nav-item" onclick="openPanel('usersPanel')"><i class="fas fa-comments"></i>Chats</div>
+            <div class="nav-item" onclick="openPanel('appWriterPanel')"><i class="fas fa-pen"></i>Writer</div>
+            <div class="nav-item" onclick="installApp()"><i class="fas fa-download"></i>Install</div>
+        </div>
     </div>
 
     <!-- PANELS -->
@@ -155,18 +157,17 @@
         <div class="panel-head"><button onclick="closePanel('usersPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Chats</h3></div>
         <button class="new-group-btn" onclick="openPanel('newGroupPanel')"><i class="fas fa-users"></i> New Group</button>
         <div id="usersList">लोड हो रहा है...</div>
-        <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:15px;">
-            <h4 style="color:var(--primary); margin-bottom:10px;">Groups</h4>
+        <div style="margin-top:15px; border-top:1px solid var(--border); padding-top:10px;">
+            <h4 style="color:var(--accent); margin-bottom:8px;">Groups</h4>
             <div id="groupsList"></div>
         </div>
     </div>
 
     <div class="panel" id="newGroupPanel">
         <div class="panel-head"><button onclick="closePanel('newGroupPanel')"><i class="fas fa-arrow-left"></i></button><h3>Create New Group</h3></div>
-        <input type="text" id="groupNameInput" placeholder="Group Name (e.g. Family)">
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:10px;">Select Members:</p>
+        <input type="text" id="groupNameInput" placeholder="Group Name">
         <div id="groupMembersList"></div>
-        <button class="action-btn" style="background:var(--success); margin-top:15px;" onclick="createGroup()">Create Group</button>
+        <button class="action-btn" onclick="createGroup()">Create Group</button>
     </div>
 
     <div class="panel" id="chatPanel">
@@ -181,221 +182,142 @@
         </div>
     </div>
 
-    <!-- FAKE CHAT GENERATOR PANEL -->
     <div class="panel" id="fakeChatPanel">
         <div class="panel-head"><button onclick="closePanel('fakeChatPanel')"><i class="fas fa-arrow-left"></i></button><h3>Fake Chat Generator</h3></div>
-        
-        <input type="text" id="fakeName1" placeholder="पहले व्यक्ति का नाम (जैसे: राहुल)" style="margin-bottom: 8px;">
-        <input type="text" id="fakeName2" placeholder="दूसरे व्यक्ति का नाम (जैसे: प्रिया)" style="margin-bottom: 8px;">
-        
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:5px;">मैसेज जोड़ें:</p>
-        <div id="fakeMsgList" style="max-height:150px; overflow-y:auto; margin-bottom:10px; background:var(--panel-bg); padding:10px; border-radius:8px; border:1px solid var(--border);"></div>
-
+        <input type="text" id="fakeName1" placeholder="पहले व्यक्ति का नाम">
+        <input type="text" id="fakeName2" placeholder="दूसरे व्यक्ति का नाम">
+        <div id="fakeMsgList" style="max-height:130px; overflow-y:auto; margin-bottom:8px; padding:8px; background:var(--panel-bg); border-radius:8px;"></div>
         <input type="text" id="fakeMsgText" placeholder="मैसेज लिखें...">
-        <div style="display:flex; gap:8px; margin-bottom:10px;">
-            <button class="action-btn" style="background:var(--primary); flex:1; margin-bottom:0;" onclick="addFakeMsg('left')">⬅️ बाएं (उनका)</button>
-            <button class="action-btn" style="background:var(--success); flex:1; margin-bottom:0;" onclick="addFakeMsg('right')">दाएं (मेरा) ➡️</button>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <button class="action-btn" style="background:#2678e8; flex:1; margin:0;" onclick="addFakeMsg('left')">⬅️ बाएं</button>
+            <button class="action-btn" style="background:var(--accent); flex:1; margin:0;" onclick="addFakeMsg('right')">दाएं ➡️</button>
         </div>
-
-        <button class="action-btn" style="background:#25D366;" onclick="generateFakeChat()"><i class="fas fa-magic"></i> चैट बनाएं (Generate)</button>
-        
-        <div id="fakeChatPreview" style="display:none; margin-top:15px;"></div>
-        <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()"><i class="fas fa-download"></i> स्क्रीनशॉट डाउनलोड करें</button>
+        <button class="action-btn" style="background:#25D366;" onclick="generateFakeChat()">चैट बनाएं</button>
+        <div id="fakeChatPreview" style="display:none; margin-top:10px;"></div>
+        <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()">स्क्रीनशॉट डाउनलोड करें</button>
     </div>
 
-    <!-- ALL INDIA APPLICATION WRITER PANEL -->
     <div class="panel" id="appWriterPanel">
         <div class="panel-head"><button onclick="closePanel('appWriterPanel')"><i class="fas fa-arrow-left"></i></button><h3>All India Application Writer</h3></div>
-        
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">भारत की किसी भी भाषा में, किसी भी विभाग के लिए एप्लीकेशन बनाएं:</p>
-        
-        <label style="font-size:12px; color:var(--text-muted);">1. भाषा चुनें (Select Language):</label>
         <select id="appLang">
             <option value="hi">हिंदी (Hindi)</option>
             <option value="en">English</option>
-            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-            <option value="ur">اردو (Urdu)</option>
-            <option value="bn">বাংলা (Bengali)</option>
-            <option value="mr">मराठी (Marathi)</option>
-            <option value="gu">ગુજરાતી (Gujarati)</option>
-            <option value="ta">தமிழ் (Tamil)</option>
-            <option value="te">తెలుగు (Telugu)</option>
-            <option value="kn">ಕನ್ನಡ (Kannada)</option>
-            <option value="ml">മലയാളം (Malayalam)</option>
-            <option value="or">ଓଡ଼ିଆ (Odia)</option>
-            <option value="as">অসমীয়া (Assamese)</option>
-            <option value="mai">मैथिली (Maithili)</option>
-            <option value="ne">नेपाली (Nepali)</option>
-            <option value="sd">سنڌي (Sindhi)</option>
-            <option value="ks">کٲشُر (Kashmiri)</option>
-            <option value="kok">कोंकणी (Konkani)</option>
-            <option value="doi">डोगरी (Dogri)</option>
-            <option value="sa">संस्कृत (Sanskrit)</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ur">اردو</option>
+            <option value="bn">বাংলা</option>
+            <option value="mr">मराठी</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
         </select>
-
-        <label style="font-size:12px; color:var(--text-muted);">2. किसे लिखना है? (Category / Recipient):</label>
         <select id="appCategory" onchange="setDefaultRecipient()">
-            <option value="school">🏫 स्कूल / कॉलेज (Principal/Headmaster)</option>
-            <option value="police">🚓 पुलिस स्टेशन (SHO / Police Station)</option>
-            <option value="hospital">🏥 अस्पताल / डॉक्टर (Hospital / CMO)</option>
-            <option value="sarpanch">🏛️ सरपंच / ग्राम पंचायत (Sarpanch / Gram Panchayat)</option>
-            <option value="tehsil">🏛️ तहसीलदार / कलेक्टर (Tehsildar / DM / Collector)</option>
-            <option value="pm">🇮🇳 प्रधानमंत्री कार्यालय (PM Office)</option>
-            <option value="cm">🇮🇳 मुख्यमंत्री कार्यालय (CM Office)</option>
-            <option value="bank">🏦 बैंक मैनेजर (Bank Manager)</option>
-            <option value="office">🏢 ऑफिस / कंपनी (Office Boss / HR)</option>
-            <option value="electricity">⚡ बिजली / पानी विभाग (Electricity / Water)</option>
+            <option value="school">🏫 स्कूल/कॉलेज</option>
+            <option value="police">🚓 पुलिस स्टेशन</option>
+            <option value="hospital">🏥 अस्पताल</option>
+            <option value="sarpanch">🏛️ सरपंच/पंचायत</option>
+            <option value="tehsil">🏛️ तहसील/कलेक्टर</option>
+            <option value="pm">🇮🇳 प्रधानमंत्री कार्यालय</option>
+            <option value="cm">🇮🇳 मुख्यमंत्री कार्यालय</option>
+            <option value="bank">🏦 बैंक</option>
+            <option value="office">🏢 ऑफिस</option>
         </select>
-
-        <label style="font-size:12px; color:var(--text-muted);">3. विषय / जरूरत (Subject / Purpose):</label>
         <div class="chip-container">
-            <span class="chip" onclick="setSubject('Sick Leave / बीमारी की छुट्टी')">Sick Leave</span>
-            <span class="chip" onclick="setSubject('Fee Concession / फीस माफी')">Fee Concession</span>
-            <span class="chip" onclick="setSubject('Character Certificate / चरित्र प्रमाण पत्र')">TC / Certificate</span>
-            <span class="chip" onclick="setSubject('Police Complaint / पुलिस शिकायत')">Police Complaint</span>
-            <span class="chip" onclick="setSubject('Medical Help / इलाज सहायता')">Medical Help</span>
-            <span class="chip" onclick="setSubject('Government Scheme / सरकारी योजना')">Govt Scheme</span>
-            <span class="chip" onclick="setSubject('Job / Transfer / नौकरी या ट्रांसफर')">Job / Transfer</span>
-            <span class="chip" onclick="setSubject('Water/Electricity Problem / पानी बिजली समस्या')">Bijli/Pani</span>
+            <span class="chip" onclick="setSubject('Sick Leave')">Sick Leave</span>
+            <span class="chip" onclick="setSubject('Fee Concession')">Fee Concession</span>
+            <span class="chip" onclick="setSubject('Police Complaint')">Complaint</span>
+            <span class="chip" onclick="setSubject('Government Scheme')">Scheme</span>
         </div>
-
-        <input type="text" id="appSubject" placeholder="विषय यहाँ लिखें (Subject)">
-
-        <input type="text" id="appName" placeholder="आपका नाम (Your Name)">
-        <input type="text" id="appClass" placeholder="कक्षा / पद / पता (Class / Designation / Address)">
-        <input type="text" id="appTo" placeholder="प्राप्तकर्ता (To: Principal/SHO/Sarpanch etc.)">
-        <textarea id="appDetails" placeholder="अपनी समस्या या बात विस्तार से लिखें..."></textarea>
-        
-        <button class="action-btn" style="background:var(--primary);" onclick="generateApplication()"><i class="fas fa-magic"></i> एप्लीकेशन बनाएं (Generate)</button>
-        
-        <div id="appResult" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); white-space:pre-wrap; font-size:14px; display:none; margin-top:10px; line-height:1.6;"></div>
-        
+        <input type="text" id="appSubject" placeholder="विषय (Subject)">
+        <input type="text" id="appName" placeholder="आपका नाम">
+        <input type="text" id="appClass" placeholder="कक्षा/पद/पता">
+        <input type="text" id="appTo" placeholder="प्राप्तकर्ता (To)">
+        <textarea id="appDetails" placeholder="विवरण लिखें..."></textarea>
+        <button class="action-btn" onclick="generateApplication()">एप्लीकेशन बनाएं</button>
+        <div id="appResult" style="background:var(--tile-bg); padding:12px; border-radius:10px; white-space:pre-wrap; font-size:13.5px; display:none;"></div>
         <div id="appActions" style="display:none; margin-top:10px;">
-            <button class="action-btn" style="background:var(--success);" onclick="copyApplication()"><i class="fas fa-copy"></i> कॉपी करें (Copy)</button>
-            <button class="action-btn" style="background:#25D366;" onclick="shareApplicationWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp पर भेजें</button>
-            <button class="action-btn" style="background:var(--danger);" onclick="downloadApplicationPDF()"><i class="fas fa-file-pdf"></i> PDF डाउनलोड करें</button>
-        </div>
-    </div>
-
-    <!-- Incoming Call Popup -->
-    <div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
-        <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
-            <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
-            <h2 style="margin: 15px 0 5px; color: var(--text);">Incoming Video Call</h2>
-            <p id="incomingCallerName" style="color: var(--text-muted); margin-bottom: 25px;">कोई कॉल कर रहा है...</p>
-            <div style="display: flex; gap: 15px; justify-content: center;">
-                <button onclick="rejectIncomingCall(incomingCallId)" style="background: var(--danger); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;"><i class="fas fa-phone-slash"></i></button>
-                <button onclick="acceptIncomingCall(incomingCallId)" style="background: var(--success); border: none; color: white; width: 60px; height: 60px; border-radius: 50%; font-size: 24px; cursor: pointer;"><i class="fas fa-video"></i></button>
-            </div>
+            <button class="action-btn" style="background:var(--accent);" onclick="copyApplication()">कॉपी करें</button>
+            <button class="action-btn" style="background:#25D366;" onclick="shareApplicationWhatsApp()">WhatsApp पर भेजें</button>
         </div>
     </div>
 
     <div class="panel" id="sosPanel">
         <div class="panel-head"><button onclick="closePanel('sosPanel')"><i class="fas fa-arrow-left"></i></button><h3>Emergency SOS</h3></div>
-        <div class="sos-big-btn" onclick="triggerSOS()">SOS<br><span style="font-size: 14px;">दबाएं</span></div>
-        <div id="sosStatus" style="text-align: center; margin-bottom: 15px; color: var(--danger); font-weight: bold;"></div>
-        <div id="sosLocationBox" style="display: none; background: var(--tile-bg); padding: 15px; border-radius: 10px; margin-bottom: 15px; border: 1px solid var(--border);">
-            <p style="font-size: 13px; margin-bottom: 10px; color: var(--success);">✅ लोकेशन मिल गई!</p>
+        <div class="sos-big-btn" onclick="triggerSOS()">SOS<br><span style="font-size:14px;">दबाएं</span></div>
+        <div id="sosStatus" style="text-align:center; margin-bottom:10px; color:var(--danger); font-weight:bold;"></div>
+        <div id="sosLocationBox" style="display:none; background:var(--tile-bg); padding:12px; border-radius:10px; margin-bottom:10px;">
             <div class="share-grid">
-                <button class="share-btn wa-btn" onclick="shareWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp</button>
-                <button class="share-btn sms-btn" onclick="sendSMS()"><i class="fas fa-sms"></i> Send SMS</button>
+                <button class="share-btn wa-btn" onclick="shareWhatsApp()">WhatsApp</button>
+                <button class="share-btn" style="background:var(--accent);" onclick="sendSMS()">SMS</button>
             </div>
         </div>
         <div class="sos-grid">
-            <a href="tel:112" class="call-btn police"><i class="fas fa-shield-alt"></i> Police (112)</a>
-            <a href="tel:108" class="call-btn ambulance"><i class="fas fa-ambulance"></i> Ambulance (108)</a>
-        </div>
-        <div style="text-align: left; margin-top: 15px; background: var(--panel-bg); padding: 15px; border-radius: 10px; border:1px solid var(--border);">
-            <h4 style="margin-bottom: 10px; font-size: 15px; color: var(--primary);">👨‍👩‍👧 Family Contacts (3 Members)</h4>
-            <input type="tel" id="fam1" placeholder="Family Member 1 Number">
-            <input type="tel" id="fam2" placeholder="Family Member 2 Number">
-            <input type="tel" id="fam3" placeholder="Family Member 3 Number">
-            <button class="action-btn" style="background: var(--success); margin-bottom: 0;" onclick="saveFamilyContacts()">कॉन्टैक्ट सेव करें</button>
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <a href="#" id="callFam1" class="call-btn" style="flex: 1;"><i class="fas fa-phone" style="color:var(--primary);"></i> Call 1</a>
-                <a href="#" id="callFam2" class="call-btn" style="flex: 1;"><i class="fas fa-phone" style="color:var(--primary);"></i> Call 2</a>
-                <a href="#" id="callFam3" class="call-btn" style="flex: 1;"><i class="fas fa-phone" style="color:var(--primary);"></i> Call 3</a>
-            </div>
+            <a href="tel:112" class="call-btn">🚓 Police (112)</a>
+            <a href="tel:108" class="call-btn">🚑 Ambulance (108)</a>
         </div>
     </div>
 
     <div class="panel" id="safetyPanel">
         <div class="panel-head"><button onclick="closePanel('safetyPanel')"><i class="fas fa-arrow-left"></i></button><h3>Safety Check</h3></div>
-        <textarea id="safetyInput" placeholder="संदिग्ध मैसेज यहाँ डालें..."></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="checkSafety()">Check Message</button>
-        <div id="safetyResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-weight: bold; border:1px solid var(--border);"></div>
+        <textarea id="safetyInput" placeholder="संदिग्ध मैसेज डालें..."></textarea>
+        <button class="action-btn" onclick="checkSafety()">Check Message</button>
+        <div id="safetyResult" style="margin-top:10px; background:var(--tile-bg); padding:12px; border-radius:10px;"></div>
     </div>
 
     <div class="panel" id="agePanel">
         <div class="panel-head"><button onclick="closePanel('agePanel')"><i class="fas fa-arrow-left"></i></button><h3>Age Calculator</h3></div>
-        <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जन्मतिथि चुनें और अपनी उम्र देखें:</p>
-        <input type="date" id="dobInput" style="margin-bottom: 15px;">
-        <button class="action-btn" style="background: var(--primary);" onclick="calculateAge()"><i class="fas fa-calculator"></i> उम्र निकालें (Calculate Age)</button>
-        <div id="ageResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-size: 14px; line-height: 1.8; border:1px solid var(--border); display: none;"></div>
+        <input type="date" id="dobInput">
+        <button class="action-btn" onclick="calculateAge()">उम्र निकालें</button>
+        <div id="ageResult" style="margin-top:10px; background:var(--tile-bg); padding:12px; border-radius:10px; display:none;"></div>
     </div>
 
     <div class="panel" id="qrPanel">
-        <div class="panel-head"><button onclick="closePanel('qrPanel')"><i class="fas fa-arrow-left"></i></button><h3>QR Code Scanner</h3></div>
+        <div class="panel-head"><button onclick="closePanel('qrPanel')"><i class="fas fa-arrow-left"></i></button><h3>QR Scanner</h3></div>
         <div id="qr-reader"></div>
-        <div id="qr-result" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); word-break:break-all; font-size:14px;">QR कोड स्कैन करें...</div>
-        <button id="qr-start-btn" class="action-btn" style="background:var(--primary);" onclick="startQRScanner()">स्कैनर शुरू करें</button>
-        <button id="qr-stop-btn" class="action-btn" style="background:var(--danger); display:none;" onclick="stopQRScanner()">स्कैनर बंद करें</button>
+        <div id="qr-result" style="background:var(--tile-bg); padding:10px; border-radius:8px;">QR स्कैन करें...</div>
+        <button id="qr-start-btn" class="action-btn" style="margin-top:10px;" onclick="startQRScanner()">स्कैनर शुरू करें</button>
+        <button id="qr-stop-btn" class="action-btn" style="background:var(--danger); display:none;" onclick="stopQRScanner()">बंद करें</button>
     </div>
 
     <div class="panel" id="docPanel">
         <div class="panel-head"><button onclick="closePanel('docPanel')"><i class="fas fa-arrow-left"></i></button><h3>Docs & PDF</h3></div>
         <input type="text" id="docName" placeholder="फाइल का नाम">
-        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें (हिंदी में भी)..." style="height: 200px;"></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="downloadDoc()"><i class="fas fa-file-pdf"></i> प्रोफेशनल PDF डाउनलोड करें</button>
+        <textarea id="docText" placeholder="डॉक्यूमेंट लिखें..."></textarea>
+        <button class="action-btn" onclick="downloadDoc()">PDF डाउनलोड करें</button>
     </div>
 
     <div class="panel" id="galleryPanel">
-        <div class="panel-head"><button onclick="closePanel('galleryPanel')"><i class="fas fa-arrow-left"></i></button><h3>Photos & Videos</h3></div>
-        <label for="gallery-upload" class="action-btn" style="background: var(--success); display: block; text-align: center;"><i class="fas fa-images"></i> गैलरी खोलें</label>
-        <input type="file" id="gallery-upload" accept="image/*,video/*" style="display: none;" onchange="handleMediaUpload(event)">
-        <div id="mediaPreview" style="margin-top: 15px; text-align: center;"></div>
+        <div class="panel-head"><button onclick="closePanel('galleryPanel')"><i class="fas fa-arrow-left"></i></button><h3>Photos</h3></div>
+        <label for="gallery-upload" class="action-btn" style="display:block; text-align:center;">गैलरी खोलें</label>
+        <input type="file" id="gallery-upload" accept="image/*" style="display:none;" onchange="handleMediaUpload(event)">
+        <div id="mediaPreview" style="text-align:center;"></div>
     </div>
 
     <div class="panel" id="notesPanel">
         <div class="panel-head"><button onclick="closePanel('notesPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Notes</h3></div>
-        <textarea id="noteInput" placeholder="अपना नोट लिखें..."></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="saveNote()">नोट सेव करें</button>
-        <div id="noteList" style="margin-top: 15px; background: var(--tile-bg); padding: 10px; border-radius: 10px; min-height: 100px; border:1px solid var(--border);"></div>
+        <textarea id="noteInput" placeholder="नोट लिखें..."></textarea>
+        <button class="action-btn" onclick="saveNote()">सेव करें</button>
+        <div id="noteList" style="margin-top:10px; background:var(--tile-bg); padding:10px; border-radius:8px; min-height:60px;"></div>
     </div>
 
     <div class="panel" id="tasksPanel">
         <div class="panel-head"><button onclick="closePanel('tasksPanel')"><i class="fas fa-arrow-left"></i></button><h3>My Tasks</h3></div>
-        <input type="text" id="taskInput" placeholder="नया काम लिखें...">
-        <button class="action-btn" style="background: var(--primary);" onclick="saveTask()">काम जोड़ें</button>
-        <div id="taskList" style="margin-top: 15px;"></div>
+        <input type="text" id="taskInput" placeholder="नया काम...">
+        <button class="action-btn" onclick="saveTask()">जोड़ें</button>
+        <div id="taskList" style="margin-top:10px;"></div>
     </div>
 
     <div class="panel" id="translatePanel">
         <div class="panel-head"><button onclick="closePanel('translatePanel')"><i class="fas fa-arrow-left"></i></button><h3>Translate</h3></div>
-        <select id="langSelect" style="margin-bottom: 10px;">
-            <option value="hi">हिंदी (Hindi)</option>
+        <select id="langSelect">
+            <option value="hi">हिंदी</option>
             <option value="en">English</option>
-            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-            <option value="ur">اردو (Urdu)</option>
-            <option value="bn">বাংলা (Bengali)</option>
-            <option value="ta">தமிழ் (Tamil)</option>
-            <option value="te">తెలుగు (Telugu)</option>
-            <option value="mr">मराठी (Marathi)</option>
-            <option value="gu">ગુજરાતી (Gujarati)</option>
-            <option value="kn">ಕನ್ನಡ (Kannada)</option>
-            <option value="ml">മലയാളം (Malayalam)</option>
-            <option value="es">Español (Spanish)</option>
-            <option value="fr">Français (French)</option>
-            <option value="de">Deutsch (German)</option>
-            <option value="ar">العربية (Arabic)</option>
-            <option value="zh-CN">中文 (Chinese)</option>
-            <option value="ja">日本語 (Japanese)</option>
-            <option value="ru">Русский (Russian)</option>
-            <option value="pt">Português (Portuguese)</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ur">اردو</option>
+            <option value="bn">বাংলা</option>
         </select>
         <textarea id="transInput" placeholder="यहाँ लिखें..."></textarea>
-        <button class="action-btn" style="background: var(--primary);" onclick="translateText()">Translate</button>
-        <div id="transOutput" style="background: var(--tile-bg); padding: 15px; border-radius: 10px; min-height: 80px; font-size: 14px; margin-top: 15px; border:1px solid var(--border);">अनुवाद यहाँ आएगा...</div>
+        <button class="action-btn" onclick="translateText()">Translate</button>
+        <div id="transOutput" style="background:var(--tile-bg); padding:12px; border-radius:10px; min-height:60px; margin-top:10px;">अनुवाद...</div>
     </div>
 </div>
 
@@ -417,38 +339,37 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUserId = ""; 
-    let currentUserName = "ONE LIFE User";
-    let activeChatUser = "";
-    let activeChatId = "";
-    let isGroupChat = false;
-    let chatUnsubscribe = null;
-    let currentUserLocation = null;
-    let selectedGroupMembers = [];
-    let incomingCallId = null;
-    let qrScanner = null;
+    let currentUserId = "", currentUserName = "ONE LIFE User", activeChatId = "", activeChatUser = "", isGroupChat = false, chatUnsubscribe = null, selectedGroupMembers = [];
+    let deferredPrompt = null;
 
-    // --- THEME TOGGLE LOGIC ---
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+    });
+
+    window.installApp = async function() {
+        if(deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if(outcome === 'accepted') deferredPrompt = null;
+        } else {
+            alert("Chrome मेनू (⋮) खोलें और 'Add to Home screen' चुनें।");
+        }
+    };
+
     window.toggleTheme = function() {
         document.body.classList.toggle('light-mode');
         const isLight = document.body.classList.contains('light-mode');
         localStorage.setItem('theme', isLight ? 'light' : 'dark');
         document.getElementById('themeBtn').innerHTML = isLight ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
     };
+    if(localStorage.getItem('theme') === 'light') { document.body.classList.add('light-mode'); document.getElementById('themeBtn').innerHTML = '<i class="fas fa-moon"></i>'; }
 
-    if(localStorage.getItem('theme') === 'light') {
-        document.body.classList.add('light-mode');
-        document.getElementById('themeBtn').innerHTML = '<i class="fas fa-moon"></i>';
-    }
-
-    // --- SMART LOGIN WITH TIMEOUT ---
     const loginTimeout = setTimeout(() => {
         if(document.getElementById('main-screen').style.display !== 'flex'){
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-screen').style.display = 'flex';
             currentUserId = "local_" + Math.random().toString(36).substr(2, 9);
-            currentUserName = "Offline User";
-            showAlert("इंटरनेट स्लो है। आप ऑफलाइन मोड में हैं।");
         }
     }, 3000);
 
@@ -458,659 +379,132 @@
             currentUserId = user.uid;
             try {
                 const userDoc = await getDoc(doc(db, "users", user.uid));
-                if (userDoc.exists()) {
-                    currentUserName = userDoc.data().name;
-                } else {
+                if (userDoc.exists()) currentUserName = userDoc.data().name;
+                else {
                     currentUserName = "User_" + Math.floor(Math.random() * 1000);
-                    await setDoc(doc(db, "users", user.uid), { 
-                        name: currentUserName, 
-                        email: user.uid + "@onelife.com"
-                    });
+                    await setDoc(doc(db, "users", user.uid), { name: currentUserName, email: user.uid + "@onelife.com" });
                 }
-            } catch (e) { console.log("DB Error:", e); }
-
+            } catch (e) {}
             document.getElementById('loading-screen').style.display = 'none';
             document.getElementById('main-screen').style.display = 'flex';
-            loadUsers();
-            loadGroups();
+            loadUsers(); loadGroups();
         } else {
-            signInAnonymously(auth).catch((error) => {
+            signInAnonymously(auth).catch(() => {
                 clearTimeout(loginTimeout);
                 document.getElementById('loading-screen').style.display = 'none';
                 document.getElementById('main-screen').style.display = 'flex';
                 currentUserId = "local_" + Math.random().toString(36).substr(2, 9);
-                showAlert("ऑफलाइन मोड!");
             });
         }
     });
 
-    function showAlert(msg) {
-        const el = document.createElement('div');
-        el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#c73545;color:white;padding:10px 20px;border-radius:8px;z-index:9999;font-weight:bold;font-size:14px;box-shadow:0 4px 10px rgba(0,0,0,0.5);";
-        el.innerText = msg;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 4000);
-    }
-
     window.logout = () => signOut(auth);
     window.openPanel = (id) => document.getElementById(id).classList.add("show");
     window.closePanel = (id) => document.getElementById(id).classList.remove("show");
+    window.closeAllPanels = () => document.querySelectorAll('.panel').forEach(p => p.classList.remove('show'));
 
-    // --- CHAT LOGIC ---
     function loadUsers() {
         const list = document.getElementById('usersList');
         const groupList = document.getElementById('groupMembersList');
         onSnapshot(collection(db, "users"), (snapshot) => {
-            list.innerHTML = "";
-            groupList.innerHTML = "";
-            let found = false;
+            list.innerHTML = ""; groupList.innerHTML = "";
             snapshot.forEach(doc => {
                 const data = doc.data();
-                if(doc.id !== currentUserId) { 
-                    found = true;
-                    const div = document.createElement('div');
-                    div.className = 'user-item';
+                if(doc.id !== currentUserId) {
+                    const div = document.createElement('div'); div.className = 'user-item';
                     div.onclick = () => openChat(doc.id, data.name, false);
                     div.innerHTML = `<div class="user-avatar">${data.name.charAt(0).toUpperCase()}</div><div><b>${data.name}</b></div>`;
                     list.appendChild(div);
-
-                    const gDiv = document.createElement('label');
-                    gDiv.className = 'checkbox-item';
+                    const gDiv = document.createElement('label'); gDiv.className = 'checkbox-item';
                     gDiv.innerHTML = `<input type="checkbox" value="${doc.id}" onchange="toggleGroupMember(this)"> <b>${data.name}</b>`;
                     groupList.appendChild(gDiv);
                 }
             });
-            if(!found) list.innerHTML = `<p style="text-align:center; color:var(--text-muted);">कोई दूसरा यूजर नहीं मिला।</p>`;
         });
     }
 
-    window.toggleGroupMember = function(checkbox) {
-        if(checkbox.checked) selectedGroupMembers.push(checkbox.value);
-        else selectedGroupMembers = selectedGroupMembers.filter(id => id !== checkbox.value);
-    };
+    window.toggleGroupMember = (cb) => { if(cb.checked) selectedGroupMembers.push(cb.value); else selectedGroupMembers = selectedGroupMembers.filter(id => id !== cb.value); };
 
     window.createGroup = async function() {
-        const groupName = document.getElementById('groupNameInput').value.trim();
-        if(!groupName) return alert("कृपया ग्रुप का नाम लिखें!");
-        if(selectedGroupMembers.length === 0) return alert("कम से कम 1 सदस्य चुनें!");
-        try {
-            await addDoc(collection(db, "groups"), {
-                name: groupName,
-                members: [currentUserId, ...selectedGroupMembers],
-                createdBy: currentUserId,
-                createdAt: serverTimestamp()
-            });
-            alert("ग्रुप बन गया!");
-            selectedGroupMembers = [];
-            document.getElementById('groupNameInput').value = "";
-            closePanel('newGroupPanel');
-            loadGroups();
-        } catch (e) { alert("Group Error: " + e.message); }
+        const name = document.getElementById('groupNameInput').value.trim();
+        if(!name || selectedGroupMembers.length === 0) return alert("नाम और सदस्य चुनें!");
+        await addDoc(collection(db, "groups"), { name, members: [currentUserId, ...selectedGroupMembers], createdAt: serverTimestamp() });
+        closePanel('newGroupPanel'); loadGroups();
     };
 
     function loadGroups() {
         const groupsList = document.getElementById('groupsList');
         const q = query(collection(db, "groups"), where("members", "array-contains", currentUserId));
-        onSnapshot(q, (snapshot) => {
+        onSnapshot(q, (snap) => {
             groupsList.innerHTML = "";
-            if(snapshot.empty) {
-                groupsList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">कोई ग्रुप नहीं है।</p>`;
-                return;
-            }
-            snapshot.forEach(doc => {
+            snap.forEach(doc => {
                 const data = doc.data();
-                const div = document.createElement('div');
-                div.className = 'user-item';
+                const div = document.createElement('div'); div.className = 'user-item';
                 div.onclick = () => openChat(doc.id, data.name, true);
-                div.innerHTML = `<div class="user-avatar" style="background:var(--success);">${data.name.charAt(0).toUpperCase()}</div><div><b>${data.name}</b></div><span class="group-badge">GROUP</span>`;
+                div.innerHTML = `<div class="user-avatar" style="background:#128C7E;">${data.name.charAt(0).toUpperCase()}</div><div><b>${data.name}</b></div>`;
                 groupsList.appendChild(div);
             });
         });
     }
 
     window.openChat = function(id, name, isGroup) {
-        activeChatId = id;
-        activeChatUser = id;
-        isGroupChat = isGroup;
+        activeChatId = id; activeChatUser = id; isGroupChat = isGroup;
         document.getElementById('chatName').innerText = name;
-        closePanel('usersPanel');
-        openPanel('chatPanel');
-        loadMessages(id, isGroup);
+        closePanel('usersPanel'); openPanel('chatPanel'); loadMessages(id, isGroup);
     };
 
     window.sendMessage = async function() {
-        const input = document.getElementById('messageInput');
-        const text = input.value.trim();
-        if(text === "" || !activeChatId) return;
-        let chatPath = isGroupChat ? ["groups", activeChatId, "messages"] : ["chats", [currentUserId, activeChatUser].sort().join("_"), "messages"];
-        try {
-            await addDoc(collection(db, ...chatPath), {
-                text: text, sender: currentUserId, senderName: currentUserName, createdAt: serverTimestamp()
-            });
-            input.value = "";
-        } catch (e) { showAlert("मैसेज नहीं गया!"); }
+        const input = document.getElementById('messageInput'); const text = input.value.trim();
+        if(!text || !activeChatId) return;
+        let path = isGroupChat ? ["groups", activeChatId, "messages"] : ["chats", [currentUserId, activeChatUser].sort().join("_"), "messages"];
+        await addDoc(collection(db, ...path), { text, sender: currentUserId, senderName: currentUserName, createdAt: serverTimestamp() });
+        input.value = "";
     };
-
-    document.getElementById('messageInput')?.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
 
     function loadMessages(id, isGroup) {
         if(chatUnsubscribe) chatUnsubscribe();
-        const chatBox = document.getElementById('messages');
+        const box = document.getElementById('messages');
         let path = isGroup ? ["groups", id, "messages"] : ["chats", [currentUserId, id].sort().join("_"), "messages"];
-        const q = query(collection(db, ...path), orderBy("createdAt", "asc"));
-        chatUnsubscribe = onSnapshot(q, (snapshot) => {
-            chatBox.innerHTML = "";
-            snapshot.forEach((doc) => {
-                const data = doc.data();
-                const isMe = data.sender === currentUserId;
-                const msgDiv = document.createElement('div');
-                msgDiv.className = `message ${isMe ? 'sent' : 'received'}`;
-                msgDiv.innerHTML = `<small style="display:block; font-size:10px; color:#aaa;">${data.senderName || 'User'}</small>${data.text}`;
-                chatBox.appendChild(msgDiv);
+        chatUnsubscribe = onSnapshot(query(collection(db, ...path), orderBy("createdAt", "asc")), (snap) => {
+            box.innerHTML = "";
+            snap.forEach(d => {
+                const m = d.data(); const isMe = m.sender === currentUserId;
+                const div = document.createElement('div');
+                div.className = `message ${isMe ? 'sent' : 'received'}`;
+                div.innerHTML = `<small style="display:block; font-size:10px; opacity:0.7;">${m.senderName || 'User'}</small>${m.text}`;
+                box.appendChild(div);
             });
-            chatBox.scrollTop = chatBox.scrollHeight;
+            box.scrollTop = box.scrollHeight;
         });
     }
 
-    // --- FAKE CHAT GENERATOR LOGIC ---
+    // Fake Chat, SOS, Safety, Age, QR, PDF, Notes, Tasks, Translate logic (kept intact)
     let fakeMessages = [];
-
-    window.addFakeMsg = function(side) {
-        const text = document.getElementById('fakeMsgText').value.trim();
-        if(!text) return alert("कृपया मैसेज लिखें!");
-        fakeMessages.push({ text: text, side: side });
-        document.getElementById('fakeMsgText').value = "";
-        renderFakeMsgList();
-    };
-
-    function renderFakeMsgList() {
-        const list = document.getElementById('fakeMsgList');
-        list.innerHTML = "";
-        fakeMessages.forEach((m, index) => {
-            const div = document.createElement('div');
-            div.style.cssText = `padding:8px; margin-bottom:5px; border-radius:8px; font-size:13px; background:${m.side === 'right' ? 'var(--primary)' : 'var(--tile-bg)'}; color:${m.side === 'right' ? 'white' : 'var(--text)'}; text-align:${m.side === 'right' ? 'right' : 'left'};`;
-            div.innerHTML = `${m.text} <span style="cursor:pointer; color:#ffcccc; font-weight:bold; margin-left:8px;" onclick="removeFakeMsg(${index})">✕</span>`;
-            list.appendChild(div);
-        });
-    }
-
-    window.removeFakeMsg = function(index) {
-        fakeMessages.splice(index, 1);
-        renderFakeMsgList();
-    };
-
-    window.generateFakeChat = function() {
-        const name1 = document.getElementById('fakeName1').value.trim() || "User 1";
-        const name2 = document.getElementById('fakeName2').value.trim() || "User 2";
-        if(fakeMessages.length === 0) return alert("कम से कम एक मैसेज जोड़ें!");
-
-        const preview = document.getElementById('fakeChatPreview');
-        preview.style.display = "block";
-        
-        let msgsHTML = "";
-        fakeMessages.forEach(m => {
-            const isRight = m.side === 'right';
-            msgsHTML += `
-                <div style="display:flex; justify-content:${isRight ? 'flex-end' : 'flex-start'}; margin-bottom:8px;">
-                    <div style="background:${isRight ? '#DCF8C6' : '#ffffff'}; color:#000; padding:8px 12px; border-radius:10px; max-width:80%; font-size:14px; box-shadow:0 1px 2px rgba(0,0,0,0.1);">
-                        ${m.text}
-                        <div style="font-size:10px; color:#777; text-align:right; margin-top:2px;">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-                    </div>
-                </div>
-            `;
-        });
-
-        preview.innerHTML = `
-            <div id="fakeChatRender" style="background:#E5DDD5; border-radius:12px; overflow:hidden; font-family: Arial, sans-serif; width: 100%; height: 100vh; display: flex; flex-direction: column;">
-                <div style="background:#075E54; color:white; padding:12px; display:flex; align-items:center; gap:10px; flex-shrink: 0;">
-                    <div style="width:35px; height:35px; background:#128C7E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-weight:bold; color:white;">${name1.charAt(0).toUpperCase()}</div>
-                    <div><b>${name1}</b><br><span style="font-size:10px; opacity:0.8;">online</span></div>
-                </div>
-                <div style="padding:12px; background:#EFEAE2; flex: 1; overflow-y: auto;">
-                    ${msgsHTML}
-                </div>
-                <div style="background:#f0f0f0; padding:8px; display:flex; gap:8px; flex-shrink: 0;">
-                    <div style="flex:1; background:white; padding:8px 12px; border-radius:20px; color:#999; font-size:13px;">Message...</div>
-                    <div style="background:#075E54; color:white; width:35px; height:35px; border-radius:50%; display:flex; justify-content:center; align-items:center;">➤</div>
-                </div>
-            </div>
-        `;
-        document.getElementById('downloadFakeBtn').style.display = "block";
-    };
-
-    window.downloadFakeChat = function() {
-        const chatDiv = document.getElementById('fakeChatRender');
-        if(!chatDiv) return;
-        const fileName = 'fake-chat-' + Date.now() + '.png';
-
-        html2canvas(chatDiv, { 
-            scale: 3, 
-            backgroundColor: '#ffffff',
-            useCORS: true,
-            logging: false,
-            width: chatDiv.offsetWidth,
-            height: chatDiv.offsetHeight
-        }).then(canvas => {
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = canvas.toDataURL('image/png');
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }).catch(err => {
-            alert("डाउनलोड एरर: " + err.message);
-        });
-    }
-
-    // --- ALL INDIA APPLICATION WRITER LOGIC ---
-    window.setSubject = function(sub) {
-        document.getElementById('appSubject').value = sub;
-    };
-
-    window.setDefaultRecipient = function() {
-        const cat = document.getElementById('appCategory').value;
-        const toInput = document.getElementById('appTo');
-        const map = {
-            school: "प्रधानाचार्य / हेडमास्टर महोदय",
-            police: "थाना प्रभारी / SHO महोदय",
-            hospital: "मुख्य चिकित्सा अधिकारी / डॉक्टर साहब",
-            sarpanch: "ग्राम पंचायत सरपंच महोदय",
-            tehsil: "तहसीलदार / कलेक्टर महोदय",
-            pm: "माननीय प्रधानमंत्री जी (PMO)",
-            cm: "माननीय मुख्यमंत्री जी (CMO)",
-            bank: "शाखा प्रबंधक (Bank Manager)",
-            office: "अधिकारी / HR Manager",
-            electricity: "अधिशासी अभियंता (बिजली/पानी विभाग)"
-        };
-        toInput.value = map[cat] || "";
-    };
-
-    async function translateToIndianLang(text, targetLang) {
-        if(targetLang === 'hi' || targetLang === 'en') return text; // Base generated in Hindi/English
-        try {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            return data[0].map(x => x[0]).join('');
-        } catch (e) {
-            return text; // Fallback to original if offline
-        }
-    }
-
-    window.generateApplication = async function() {
-        const lang = document.getElementById('appLang').value;
-        const category = document.getElementById('appCategory').value;
-        const name = document.getElementById('appName').value.trim() || "[आपका नाम]";
-        const cls = document.getElementById('appClass').value.trim() || "[कक्षा / पता]";
-        const to = document.getElementById('appTo').value.trim() || document.getElementById('appTo').placeholder;
-        const subject = document.getElementById('appSubject').value.trim();
-        const details = document.getElementById('appDetails').value.trim();
-        
-        if(!subject) return alert("कृपया विषय (Subject) लिखें!");
-
-        const today = new Date().toLocaleDateString('en-GB');
-        const resultBox = document.getElementById('appResult');
-        const actions = document.getElementById('appActions');
-
-        let templateHi = "";
-
-        if(category === 'school' || category === 'office' || category === 'bank') {
-            templateHi = `सेवा में,
-${to},
-[संस्थान / कार्यालय का नाम व पता]
-
-दिनांक: ${today}
-
-विषय: ${subject}
-
-महोदय,
-
-सविनय निवेदन है कि मैं ${name}, ${cls} का छात्र/कर्मचारी हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे आवश्यक अनुमति/अवकाश की आवश्यकता है।
-
-कृपया मेरी इस प्रार्थना को स्वीकार करें और मुझे अनुमति प्रदान करें। मैं आपका सदैव आभारी रहूँगा।
-
-धन्यवाद।
-
-भवदीय,
-${name}
-${cls}`;
-        } else if(category === 'police') {
-            templateHi = `सेवा में,
-${to},
-[पुलिस स्टेशन का नाम, जिला]
-
-दिनांक: ${today}
-
-विषय: ${subject}
-
-महोदय,
-
-मैं ${name}, ${cls} रहने वाला/वाली हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मैं यह शिकायत/आवेदन पत्र प्रस्तुत कर रहा हूँ।
-
-कृपया मेरी शिकायत पर उचित कार्रवाई करने की कृपा करें।
-
-धन्यवाद।
-
-आपका विश्वासी,
-${name}
-${cls}`;
-        } else if(category === 'hospital') {
-            templateHi = `सेवा में,
-${to},
-[अस्पताल का नाम व पता]
-
-दिनांक: ${today}
-
-विषय: ${subject}
-
-महोदय,
-
-मैं ${name}, ${cls} हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे चिकित्सकीय सहायता/अवकाश की आवश्यकता है।
-
-कृपया मेरी सहायता करें।
-
-धन्यवाद।
-
-भवदीय,
-${name}
-${cls}`;
-        } else if(category === 'pm' || category === 'cm') {
-            templateHi = `सेवा में,
-${to},
-[कार्यालय का पता]
-
-दिनांक: ${today}
-
-विषय: ${subject}
-
-माननीय महोदय,
-
-मैं ${name}, ${cls} का निवासी हूँ। मैं आपका ध्यान ${details || subject} की ओर आकर्षित करना चाहता हूँ। कृपया इस विषय पर उचित ध्यान देकर आवश्यक कार्रवाई करने की कृपा करें।
-
-इसके लिए मैं आपका आभारी रहूँगा।
-
-सादर,
-${name}
-${cls}`;
-        } else {
-            // Sarpanch / Tehsil / Electricity / General
-            templateHi = `सेवा में,
-${to},
-[विभाग / ग्राम पंचायत / कार्यालय का नाम]
-
-दिनांक: ${today}
-
-विषय: ${subject}
-
-महोदय,
-
-सविनय निवेदन है कि मैं ${name}, ${cls} हूँ। ${details || subject} के संबंध में मैं यह आवेदन प्रस्तुत कर रहा हूँ। कृपया मेरी समस्या का समाधान करने की कृपा करें।
-
-धन्यवाद।
-
-भवदीय,
-${name}
-${cls}`;
-        }
-
-        resultBox.style.display = "block";
-        resultBox.innerText = "एप्लीकेशन तैयार हो रही है (भाषा अनुवाद हो रहा है)...";
-        actions.style.display = "none";
-
-        // Translate to selected Indian language
-        let finalText = templateHi;
-        if(lang !== 'hi') {
-            finalText = await translateToIndianLang(templateHi, lang);
-        }
-
-        resultBox.innerText = finalText;
-        actions.style.display = "block";
-    };
-
-    window.copyApplication = function() {
-        const text = document.getElementById('appResult').innerText;
-        navigator.clipboard.writeText(text).then(() => {
-            alert("एप्लीकेशन कॉपी हो गई!");
-        }).catch(() => {
-            alert("कॉपी नहीं हो पाई, कृपया मैन्युअली सेलेक्ट करें।");
-        });
-    };
-
-    window.shareApplicationWhatsApp = function() {
-        const text = document.getElementById('appResult').innerText;
-        if(!text) return;
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-    };
-
-    window.downloadApplicationPDF = function() {
-        const text = document.getElementById('appResult').innerText;
-        if(!text) return alert("पहले एप्लीकेशन बनाएं!");
-        document.getElementById('docName').value = "Application";
-        document.getElementById('docText').value = text;
-        closePanel('appWriterPanel');
-        openPanel('docPanel');
-        window.downloadDoc();
-    };
-
-    // --- SOS LOGIC ---
-    window.triggerSOS = function() {
-        const status = document.getElementById('sosStatus');
-        status.innerText = "लोकेशन खोजी जा रही है...";
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    currentUserLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-                    status.innerText = "✅ लोकेशन मिल गई!";
-                    document.getElementById('sosLocationBox').style.display = 'block';
-                }, 
-                (error) => {
-                    status.innerText = "⚠️ लोकेशन नहीं मिली! GPS चालू करें या Allow दबाएं।";
-                    document.getElementById('sosLocationBox').style.display = 'block'; 
-                }
-            );
-        }
-    };
-
-    function getSOSMessage() {
-        if(!currentUserLocation) return "🚨 SOS! मैं खतरे में हूँ। मेरी लोकेशन अभी नहीं मिल पाई है, कृपया मुझसे संपर्क करें!";
-        const mapUrl = `https://www.google.com/maps?q=${currentUserLocation.lat},${currentUserLocation.lng}`;
-        return `🚨 EMERGENCY SOS 🚨\nमैं खतरे में हूँ! कृपया तुरंत मदद करें।\n\n📍 मेरी लोकेशन:\n${mapUrl}`;
-    }
-
-    window.shareWhatsApp = function() { window.open(`https://wa.me/?text=${encodeURIComponent(getSOSMessage())}`, '_blank'); };
-    window.sendSMS = function() { window.open(`sms:?body=${encodeURIComponent(getSOSMessage())}`, '_blank'); };
-
-    window.saveFamilyContacts = function() {
-        const f1 = document.getElementById('fam1').value;
-        const f2 = document.getElementById('fam2').value;
-        const f3 = document.getElementById('fam3').value;
-        localStorage.setItem('fam1', f1); localStorage.setItem('fam2', f2); localStorage.setItem('fam3', f3);
-        alert("कॉन्टैक्ट्स सेव हो गए!");
-        loadFamilyContacts();
-    };
-
-    function loadFamilyContacts() {
-        const f1 = localStorage.getItem('fam1'); const f2 = localStorage.getItem('fam2'); const f3 = localStorage.getItem('fam3');
-        if(f1) { document.getElementById('fam1').value = f1; document.getElementById('callFam1').href = `tel:${f1}`; }
-        if(f2) { document.getElementById('fam2').value = f2; document.getElementById('callFam2').href = `tel:${f2}`; }
-        if(f3) { document.getElementById('fam3').value = f3; document.getElementById('callFam3').href = `tel:${f3}`; }
-    }
-    loadFamilyContacts();
-
-    // --- TRANSLATE ---
-    window.translateText = async function() {
-        const input = document.getElementById('transInput').value;
-        const output = document.getElementById('transOutput');
-        const targetLang = document.getElementById('langSelect').value;
-        if(!input) return alert("कृपया कुछ लिखें!");
-        output.innerText = "अनुवाद हो रहा है...";
-        try {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${targetLang}&dt=t&q=${encodeURIComponent(input)}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            output.innerText = data[0][0][0];
-        } catch (error) { output.innerText = "इंटरनेट एरर!"; }
-    };
-
-    // --- SAFETY CHECK ---
-    window.checkSafety = function() {
-        const input = document.getElementById('safetyInput').value.toLowerCase();
-        const result = document.getElementById('safetyResult');
-        const badWords = ["otp", "password", "upi pin", "lottery", "prize", "urgent payment", "click here"];
-        const found = badWords.filter(w => input.includes(w));
-        if(found.length > 0) {
-            result.innerHTML = `⚠️ <span style="color: var(--danger);">खतरा!</span> संदिग्ध शब्द: <b>${found.join(", ")}</b>.`;
-        } else {
-            result.innerHTML = `✅ <span style="color: var(--success);">सुरक्षित।</span> कोई खतरनाक शब्द नहीं मिला।`;
-        }
-    };
-
-    // --- AGE CALCULATOR LOGIC ---
-    window.calculateAge = function() {
-        const dob = document.getElementById('dobInput').value;
-        const result = document.getElementById('ageResult');
-        if(!dob) return alert("कृपया पहले अपनी जन्मतिथि चुनें!");
-        const birthDate = new Date(dob);
-        const today = new Date();
-        if(birthDate > today) return alert("जन्मतिथि भविष्य में नहीं हो सकती!");
-
-        let age = today.getFullYear() - birthDate.getFullYear();
-        let m = today.getMonth() - birthDate.getMonth();
-        let d = today.getDate() - birthDate.getDate();
-        if (d < 0) { m--; const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0); d += prevMonth.getDate(); }
-        if (m < 0) { age--; m += 12; }
-
-        const diffTime = Math.abs(today - birthDate);
-        const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-        const totalHours = Math.floor(diffTime / (1000 * 60 * 60));
-        const totalMinutes = Math.floor(diffTime / (1000 * 60));
-
-        let nextBirthday = new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate());
-        if (nextBirthday < today) nextBirthday.setFullYear(today.getFullYear() + 1);
-        const daysToNextBirthday = Math.ceil((nextBirthday - today) / (1000 * 60 * 60 * 24));
-
-        result.style.display = "block";
-        result.innerHTML = `
-            <h4 style="color:var(--primary); margin-bottom:10px;">🎉 आपकी उम्र:</h4>
-            <p><b>${age} साल, ${m} महीने, ${d} दिन</b></p>
-            <hr style="border:0.5px solid var(--border); margin:10px 0;">
-            <p>📅 कुल दिन: <b>${totalDays.toLocaleString()}</b></p>
-            <p>⏰ कुल घंटे: <b>${totalHours.toLocaleString()}</b></p>
-            <p>⏱️ कुल मिनट: <b>${totalMinutes.toLocaleString()}</b></p>
-            <hr style="border:0.5px solid var(--border); margin:10px 0;">
-            <p>🎂 अगले जन्मदिन में: <b>${daysToNextBirthday} दिन</b> बाकी</p>
-        `;
-    };
-
-    // --- QR CODE SCANNER LOGIC ---
-    window.startQRScanner = function() {
-        if(!qrScanner) qrScanner = new Html5Qrcode("qr-reader");
-        document.getElementById('qr-start-btn').style.display = 'none';
-        document.getElementById('qr-stop-btn').style.display = 'block';
-        document.getElementById('qr-result').innerText = "कैमरा शुरू हो रहा है...";
-
-        qrScanner.start(
-            { facingMode: "environment" },
-            { fps: 10, qrbox: { width: 250, height: 250 } },
-            (decodedText) => {
-                document.getElementById('qr-result').innerHTML = `✅ <b>स्कैन परिणाम:</b><br><span style="color:var(--primary);">${decodedText}</span>`;
-                if(decodedText.startsWith("http")) {
-                    document.getElementById('qr-result').innerHTML += `<br><br><a href="${decodedText}" target="_blank" style="color:var(--success); font-weight:bold;">🔗 लिंक खोलें</a>`;
-                }
-                stopQRScanner();
-            },
-            (errorMessage) => { /* स्कैनिंग जारी रहे */ }
-        ).catch(err => { alert("QR स्कैनर एरर: " + err); stopQRScanner(); });
-    };
-
-    window.stopQRScanner = function() {
-        if(qrScanner) {
-            qrScanner.stop().then(() => {
-                document.getElementById('qr-start-btn').style.display = 'block';
-                document.getElementById('qr-stop-btn').style.display = 'none';
-            }).catch(err => console.log("QR Stop Error:", err));
-        }
-    };
-
-    // --- PROFESSIONAL PDF GENERATOR ---
-    window.downloadDoc = function() {
-        const name = document.getElementById('docName').value.trim() || "ONE-LIFE-Document";
-        const text = document.getElementById('docText').value.trim();
-        if(!text) return alert("कृपया पहले कुछ लिखें!");
-
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF('p', 'mm', 'a4');
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        canvas.width = 794; canvas.height = 1123;
-
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#2678e8'; ctx.fillRect(0, 0, canvas.width, 120);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px Arial'; ctx.fillText('∞ ONE LIFE', 40, 55);
-        ctx.font = '18px Arial'; ctx.fillText('All India Application & Safety App', 40, 85);
-
-        const now = new Date();
-        ctx.font = '14px Arial'; ctx.textAlign = 'right';
-        ctx.fillText(`Generated: ${now.toLocaleDateString('en-GB')}`, canvas.width - 40, 55);
-        ctx.fillText(`${now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`, canvas.width - 40, 80);
-        ctx.textAlign = 'left';
-
-        ctx.fillStyle = '#10172a'; ctx.font = 'bold 28px Arial'; ctx.fillText(name, 40, 170);
-        ctx.strokeStyle = '#2678e8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(40, 180); ctx.lineTo(canvas.width - 40, 180); ctx.stroke();
-
-        ctx.fillStyle = '#333333'; ctx.font = '20px Arial';
-        const maxWidth = canvas.width - 80; const lineHeight = 30; let y = 220;
-        const paragraphs = text.split('\n');
-        
-        for(let p of paragraphs) {
-            const words = p.split(' '); let line = '';
-            for(let n = 0; n < words.length; n++) {
-                const testLine = line + words[n] + ' ';
-                if(ctx.measureText(testLine).width > maxWidth && n > 0) {
-                    ctx.fillText(line, 40, y); line = words[n] + ' '; y += lineHeight;
-                    if(y > canvas.height - 80) break;
-                } else { line = testLine; }
-            }
-            ctx.fillText(line, 40, y);
-            y += lineHeight;
-            if(y > canvas.height - 80) break;
-        }
-
-        ctx.fillStyle = '#888888'; ctx.font = '14px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('Generated by ONE LIFE App', canvas.width/2, canvas.height - 40);
-
-        doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
-        doc.save(name + '.pdf');
-    };
-
-    window.handleMediaUpload = function(event) {
-        const file = event.target.files[0];
-        if(!file) return;
-        const preview = document.getElementById('mediaPreview'); preview.innerHTML = "";
-        if(file.type.startsWith("image/")) {
-            const img = document.createElement("img"); img.src = URL.createObjectURL(file); img.style.width = "100%"; img.style.borderRadius = "10px"; preview.appendChild(img);
-        } else { preview.innerHTML = `<p style="color:var(--success);">✅ वीडियो सेलेक्ट हो गया: ${file.name}</p>`; }
-    };
-
-    // --- NOTES & TASKS ---
-    window.saveNote = function() {
-        const note = document.getElementById('noteInput').value; if(!note) return;
-        document.getElementById('noteList').innerText = note; document.getElementById('noteInput').value = "";
-    };
-    window.saveTask = function() {
-        const task = document.getElementById('taskInput').value; if(!task) return;
-        const div = document.createElement("div");
-        div.style.cssText = "background:var(--tile-bg);padding:10px;margin-bottom:10px;border-radius:8px;";
-        div.innerHTML = `✅ ${task}`; document.getElementById('taskList').appendChild(div); document.getElementById('taskInput').value = "";
-    };
+    window.addFakeMsg = (side) => { const t = document.getElementById('fakeMsgText').value.trim(); if(!t) return; fakeMessages.push({text:t, side}); document.getElementById('fakeMsgText').value=""; renderFake(); };
+    function renderFake(){ const l=document.getElementById('fakeMsgList'); l.innerHTML=""; fakeMessages.forEach((m,i)=>{ const d=document.createElement('div'); d.style.cssText=`padding:6px;margin-bottom:4px;border-radius:6px;font-size:12px;background:${m.side==='right'?'var(--accent)':'var(--tile-bg)'};text-align:${m.side==='right'?'right':'left'};`; d.innerHTML=`${m.text} <span onclick="removeFakeMsg(${i})" style="cursor:pointer;color:#ffcccc;">✕</span>`; l.appendChild(d); }); }
+    window.removeFakeMsg = (i) => { fakeMessages.splice(i,1); renderFake(); };
+    window.generateFakeChat = () => { const n1=document.getElementById('fakeName1').value||'User 1'; const p=document.getElementById('fakeChatPreview'); p.style.display='block'; let html=''; fakeMessages.forEach(m=>{ const r=m.side==='right'; html+=`<div style="display:flex;justify-content:${r?'flex-end':'flex-start'};margin-bottom:6px;"><div style="background:${r?'#DCF8C6':'#fff'};color:#000;padding:6px 10px;border-radius:8px;font-size:13px;">${m.text}</div></div>`; }); p.innerHTML=`<div id="fakeChatRender" style="background:#EFEAE2;padding:10px;border-radius:10px;"><div style="background:#075E54;color:#fff;padding:10px;border-radius:8px 8px 0 0;"><b>${n1}</b></div><div style="padding:10px;">${html}</div></div>`; document.getElementById('downloadFakeBtn').style.display='block'; };
+    window.downloadFakeChat = () => { const d=document.getElementById('fakeChatRender'); if(!d) return; html2canvas(d,{scale:3}).then(c=>{ const a=document.createElement('a'); a.download='fake-chat.png'; a.href=c.toDataURL(); a.click(); }); };
+
+    window.triggerSOS = () => { const s=document.getElementById('sosStatus'); s.innerText="लोकेशन खोजी जा रही है..."; navigator.geolocation?.getCurrentPosition(p=>{ window.currentUserLocation={lat:p.coords.latitude,lng:p.coords.longitude}; s.innerText="✅ लोकेशन मिल गई!"; document.getElementById('sosLocationBox').style.display='block'; }, ()=>s.innerText="⚠️ GPS चालू करें या Allow दबाएं।"); };
+    window.shareWhatsApp = () => { const l=window.currentUserLocation; const url=l?`https://maps.google.com/?q=${l.lat},${l.lng}`:''; window.open(`https://wa.me/?text=${encodeURIComponent('🚨 SOS! मैं खतरे में हूँ। '+url)}`,'_blank'); };
+    window.sendSMS = () => { const l=window.currentUserLocation; const url=l?`https://maps.google.com/?q=${l.lat},${l.lng}`:''; window.open(`sms:?body=${encodeURIComponent('🚨 SOS! '+url)}`); };
+
+    window.checkSafety = () => { const i=document.getElementById('safetyInput').value.toLowerCase(); const w=["otp","password","lottery","prize","upi"]; const f=w.filter(x=>i.includes(x)); document.getElementById('safetyResult').innerHTML = f.length?`⚠️ खतरा! संदिग्ध शब्द: ${f.join(', ')}`:`✅ सुरक्षित।`; };
+    window.calculateAge = () => { const d=document.getElementById('dobInput').value; if(!d) return; const b=new Date(d), t=new Date(); let a=t.getFullYear()-b.getFullYear(), m=t.getMonth()-b.getMonth(), dy=t.getDate()-b.getDate(); if(dy<0){m--; dy+=new Date(t.getFullYear(),t.getMonth(),0).getDate();} if(m<0){a--;m+=12;} const r=document.getElementById('ageResult'); r.style.display='block'; r.innerHTML=`<b>${a} साल, ${m} महीने, ${dy} दिन</b>`; };
+
+    let qrScanner=null;
+    window.startQRScanner = () => { if(!qrScanner) qrScanner=new Html5Qrcode("qr-reader"); qrScanner.start({facingMode:"environment"},{fps:10,qrbox:250},(txt)=>{ document.getElementById('qr-result').innerText="✅ "+txt; stopQRScanner(); }); document.getElementById('qr-start-btn').style.display='none'; document.getElementById('qr-stop-btn').style.display='block'; };
+    window.stopQRScanner = () => { qrScanner?.stop(); document.getElementById('qr-start-btn').style.display='block'; document.getElementById('qr-stop-btn').style.display='none'; };
+
+    window.downloadDoc = () => { const {jsPDF}=window.jspdf; const doc=new jsPDF(); doc.text(document.getElementById('docText').value,10,10); doc.save((document.getElementById('docName').value||'doc')+'.pdf'); };
+    window.handleMediaUpload = (e) => { const f=e.target.files[0]; if(f) document.getElementById('mediaPreview').innerHTML=`<img src="${URL.createObjectURL(f)}" style="width:100%;border-radius:10px;">`; };
+    window.saveNote = () => { document.getElementById('noteList').innerText=document.getElementById('noteInput').value; document.getElementById('noteInput').value=""; };
+    window.saveTask = () => { const t=document.getElementById('taskInput').value; if(t){ const d=document.createElement('div'); d.style.cssText="padding:8px;background:var(--tile-bg);border-radius:6px;margin-bottom:6px;"; d.innerText="✅ "+t; document.getElementById('taskList').appendChild(d); document.getElementById('taskInput').value=""; } };
+    window.translateText = async () => { const i=document.getElementById('transInput').value, l=document.getElementById('langSelect').value; const res=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${l}&dt=t&q=${encodeURIComponent(i)}`); const d=await res.json(); document.getElementById('transOutput').innerText=d[0][0][0]; };
 </script>
-
 <script>
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('service-worker.js').catch(err => console.log('SW Error', err));
-        });
-    }
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js')); }
 </script>
 </body>
 </html>
