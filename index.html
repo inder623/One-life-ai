@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#10172a">
-    <title>ONE LIFE App</title>
+    <title>ONE LIFE App - All India Application Writer</title>
     <link rel="manifest" href="manifest.json">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     
@@ -41,7 +41,7 @@
         .logo-container { display: flex; align-items: center; gap: 10px; }
         .pro-logo { width: 38px; height: 38px; background: linear-gradient(135deg, #2678e8, #00e5ff); border-radius: 10px; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px rgba(38,120,232,0.6); }
         .pro-logo i { color: white; font-size: 20px; }
-        .logo-container h2 { color: var(--text); margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;}
+        .logo-container h2 { color: var(--text); margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;}
         
         .header-actions { display: flex; align-items: center; gap: 10px; }
         .header-actions button { background: var(--tile-bg); border: 1px solid var(--border); color: var(--text); font-size: 16px; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: 0.2s;}
@@ -53,14 +53,14 @@
         .tile:hover { border-color: var(--primary); transform: translateY(-2px); }
         .tile:active { transform: scale(0.95); }
         .tile span { display: block; font-size: 28px; margin-bottom: 8px; }
-        .tile b { font-size: 13px; }
+        .tile b { font-size: 12px; }
 
         .panel { display: none; position: absolute; inset: 0; background: var(--bg); z-index: 10; overflow-y: auto; padding: 15px; flex-direction: column; animation: fadeIn 0.2s ease-in-out;}
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .panel.show { display: flex; }
         .panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; background: var(--panel-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border);}
         .panel-head button { background: none; border: none; color: var(--primary); font-size: 20px; cursor: pointer; }
-        .panel-head h3 { flex: 1; font-size: 18px; }
+        .panel-head h3 { flex: 1; font-size: 17px; }
 
         .user-item { padding: 15px; background: var(--tile-bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .user-avatar { width: 40px; height: 40px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
@@ -75,7 +75,7 @@
         .input-area button { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; justify-content: center; align-items: center; }
 
         textarea, select, input[type="text"], input[type="tel"], input[type="date"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tile-bg); color: var(--text); margin-bottom: 10px; outline: none; }
-        textarea { min-height: 100px; resize: none; }
+        textarea { min-height: 80px; resize: none; }
         .action-btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 10px; color: white;}
         
         .sos-big-btn { width: 150px; height: 150px; border-radius: 50%; background: var(--danger); color: white; font-size: 30px; font-weight: bold; border: 8px solid #ffcccc; margin: 10px auto; cursor: pointer; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.5); }
@@ -97,6 +97,11 @@
         .checkbox-item { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--tile-bg); border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border);}
 
         #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+
+        /* Application Writer Quick Chips */
+        .chip-container { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .chip { background: var(--tile-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 15px; font-size: 11px; cursor: pointer; }
+        .chip:active { background: var(--primary); color: white; }
 
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
     </style>
@@ -123,7 +128,7 @@
 
         <main>
             <h3 style="margin-bottom: 10px;">Welcome to ONE LIFE</h3>
-            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">Connecting Everyone</p>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 15px;">All India Application & Safety App</p>
 
             <div class="grid">
                 <div class="tile" onclick="openPanel('usersPanel')"><span>💬</span><b>My Chat</b></div>
@@ -198,31 +203,81 @@
         <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()"><i class="fas fa-download"></i> स्क्रीनशॉट डाउनलोड करें</button>
     </div>
 
-    <!-- APPLICATION WRITER PANEL -->
+    <!-- ALL INDIA APPLICATION WRITER PANEL -->
     <div class="panel" id="appWriterPanel">
-        <div class="panel-head"><button onclick="closePanel('appWriterPanel')"><i class="fas fa-arrow-left"></i></button><h3>Application Writer</h3></div>
+        <div class="panel-head"><button onclick="closePanel('appWriterPanel')"><i class="fas fa-arrow-left"></i></button><h3>All India Application Writer</h3></div>
         
-        <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जरूरत के अनुसार एप्लीकेशन बनाएं (हिंदी या इंग्लिश में):</p>
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:8px;">भारत की किसी भी भाषा में, किसी भी विभाग के लिए एप्लीकेशन बनाएं:</p>
         
+        <label style="font-size:12px; color:var(--text-muted);">1. भाषा चुनें (Select Language):</label>
         <select id="appLang">
             <option value="hi">हिंदी (Hindi)</option>
             <option value="en">English</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="or">ଓଡ଼ିଆ (Odia)</option>
+            <option value="as">অসমীয়া (Assamese)</option>
+            <option value="mai">मैथिली (Maithili)</option>
+            <option value="ne">नेपाली (Nepali)</option>
+            <option value="sd">سنڌي (Sindhi)</option>
+            <option value="ks">کٲشُر (Kashmiri)</option>
+            <option value="kok">कोंकणी (Konkani)</option>
+            <option value="doi">डोगरी (Dogri)</option>
+            <option value="sa">संस्कृत (Sanskrit)</option>
         </select>
-        
+
+        <label style="font-size:12px; color:var(--text-muted);">2. किसे लिखना है? (Category / Recipient):</label>
+        <select id="appCategory" onchange="setDefaultRecipient()">
+            <option value="school">🏫 स्कूल / कॉलेज (Principal/Headmaster)</option>
+            <option value="police">🚓 पुलिस स्टेशन (SHO / Police Station)</option>
+            <option value="hospital">🏥 अस्पताल / डॉक्टर (Hospital / CMO)</option>
+            <option value="sarpanch">🏛️ सरपंच / ग्राम पंचायत (Sarpanch / Gram Panchayat)</option>
+            <option value="tehsil">🏛️ तहसीलदार / कलेक्टर (Tehsildar / DM / Collector)</option>
+            <option value="pm">🇮🇳 प्रधानमंत्री कार्यालय (PM Office)</option>
+            <option value="cm">🇮🇳 मुख्यमंत्री कार्यालय (CM Office)</option>
+            <option value="bank">🏦 बैंक मैनेजर (Bank Manager)</option>
+            <option value="office">🏢 ऑफिस / कंपनी (Office Boss / HR)</option>
+            <option value="electricity">⚡ बिजली / पानी विभाग (Electricity / Water)</option>
+        </select>
+
+        <label style="font-size:12px; color:var(--text-muted);">3. विषय / जरूरत (Subject / Purpose):</label>
+        <div class="chip-container">
+            <span class="chip" onclick="setSubject('Sick Leave / बीमारी की छुट्टी')">Sick Leave</span>
+            <span class="chip" onclick="setSubject('Fee Concession / फीस माफी')">Fee Concession</span>
+            <span class="chip" onclick="setSubject('Character Certificate / चरित्र प्रमाण पत्र')">TC / Certificate</span>
+            <span class="chip" onclick="setSubject('Police Complaint / पुलिस शिकायत')">Police Complaint</span>
+            <span class="chip" onclick="setSubject('Medical Help / इलाज सहायता')">Medical Help</span>
+            <span class="chip" onclick="setSubject('Government Scheme / सरकारी योजना')">Govt Scheme</span>
+            <span class="chip" onclick="setSubject('Job / Transfer / नौकरी या ट्रांसफर')">Job / Transfer</span>
+            <span class="chip" onclick="setSubject('Water/Electricity Problem / पानी बिजली समस्या')">Bijli/Pani</span>
+        </div>
+
+        <input type="text" id="appSubject" placeholder="विषय यहाँ लिखें (Subject)">
+
         <input type="text" id="appName" placeholder="आपका नाम (Your Name)">
-        <input type="text" id="appClass" placeholder="कक्षा/पद (Class/Designation)">
-        <input type="text" id="appTo" placeholder="किसे संबोधित करना है (Principal/Manager)">
-        <input type="text" id="appSubject" placeholder="विषय (e.g. Sick Leave, Fee Concession)">
-        <textarea id="appDetails" placeholder="थोड़ा विवरण लिखें (जैसे: 2 दिन की बीमारी की छुट्टी चाहिए)..." style="height:80px;"></textarea>
+        <input type="text" id="appClass" placeholder="कक्षा / पद / पता (Class / Designation / Address)">
+        <input type="text" id="appTo" placeholder="प्राप्तकर्ता (To: Principal/SHO/Sarpanch etc.)">
+        <textarea id="appDetails" placeholder="अपनी समस्या या बात विस्तार से लिखें..."></textarea>
         
         <button class="action-btn" style="background:var(--primary);" onclick="generateApplication()"><i class="fas fa-magic"></i> एप्लीकेशन बनाएं (Generate)</button>
         
-        <div id="appResult" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); white-space:pre-wrap; font-size:14px; display:none; margin-top:10px;"></div>
+        <div id="appResult" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); white-space:pre-wrap; font-size:14px; display:none; margin-top:10px; line-height:1.6;"></div>
         
-        <button id="copyAppBtn" class="action-btn" style="background:var(--success); display:none; margin-top:10px;" onclick="copyApplication()"><i class="fas fa-copy"></i> कॉपी करें (Copy)</button>
+        <div id="appActions" style="display:none; margin-top:10px;">
+            <button class="action-btn" style="background:var(--success);" onclick="copyApplication()"><i class="fas fa-copy"></i> कॉपी करें (Copy)</button>
+            <button class="action-btn" style="background:#25D366;" onclick="shareApplicationWhatsApp()"><i class="fab fa-whatsapp"></i> WhatsApp पर भेजें</button>
+            <button class="action-btn" style="background:var(--danger);" onclick="downloadApplicationPDF()"><i class="fas fa-file-pdf"></i> PDF डाउनलोड करें</button>
+        </div>
     </div>
 
-    <!-- Incoming Call Popup (kept for compatibility) -->
+    <!-- Incoming Call Popup -->
     <div class="panel" id="incomingCallPanel" style="background: rgba(0,0,0,0.9); z-index: 999; justify-content: center; align-items: center;">
         <div style="background: var(--panel-bg); padding: 25px; border-radius: 20px; text-align: center; border: 2px solid var(--primary); width: 90%;">
             <i class="fas fa-phone-volume" style="font-size: 50px; color: var(--success); animation: pulse 1s infinite;"></i>
@@ -647,25 +702,62 @@
         });
     }
 
-    // --- APPLICATION WRITER LOGIC ---
-    window.generateApplication = function() {
+    // --- ALL INDIA APPLICATION WRITER LOGIC ---
+    window.setSubject = function(sub) {
+        document.getElementById('appSubject').value = sub;
+    };
+
+    window.setDefaultRecipient = function() {
+        const cat = document.getElementById('appCategory').value;
+        const toInput = document.getElementById('appTo');
+        const map = {
+            school: "प्रधानाचार्य / हेडमास्टर महोदय",
+            police: "थाना प्रभारी / SHO महोदय",
+            hospital: "मुख्य चिकित्सा अधिकारी / डॉक्टर साहब",
+            sarpanch: "ग्राम पंचायत सरपंच महोदय",
+            tehsil: "तहसीलदार / कलेक्टर महोदय",
+            pm: "माननीय प्रधानमंत्री जी (PMO)",
+            cm: "माननीय मुख्यमंत्री जी (CMO)",
+            bank: "शाखा प्रबंधक (Bank Manager)",
+            office: "अधिकारी / HR Manager",
+            electricity: "अधिशासी अभियंता (बिजली/पानी विभाग)"
+        };
+        toInput.value = map[cat] || "";
+    };
+
+    async function translateToIndianLang(text, targetLang) {
+        if(targetLang === 'hi' || targetLang === 'en') return text; // Base generated in Hindi/English
+        try {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            return data[0].map(x => x[0]).join('');
+        } catch (e) {
+            return text; // Fallback to original if offline
+        }
+    }
+
+    window.generateApplication = async function() {
         const lang = document.getElementById('appLang').value;
+        const category = document.getElementById('appCategory').value;
         const name = document.getElementById('appName').value.trim() || "[आपका नाम]";
-        const cls = document.getElementById('appClass').value.trim() || "[कक्षा/पद]";
-        const to = document.getElementById('appTo').value.trim() || (lang === 'hi' ? "प्रधानाचार्य महोदय" : "The Principal");
+        const cls = document.getElementById('appClass').value.trim() || "[कक्षा / पता]";
+        const to = document.getElementById('appTo').value.trim() || document.getElementById('appTo').placeholder;
         const subject = document.getElementById('appSubject').value.trim();
         const details = document.getElementById('appDetails').value.trim();
         
         if(!subject) return alert("कृपया विषय (Subject) लिखें!");
 
-        let appText = "";
         const today = new Date().toLocaleDateString('en-GB');
+        const resultBox = document.getElementById('appResult');
+        const actions = document.getElementById('appActions');
 
-        if(lang === 'hi') {
-            appText = `सेवा में,
+        let templateHi = "";
+
+        if(category === 'school' || category === 'office' || category === 'bank') {
+            templateHi = `सेवा में,
 ${to},
-[स्कूल/ऑफिस का नाम]
-[शहर का नाम]
+[संस्थान / कार्यालय का नाम व पता]
 
 दिनांक: ${today}
 
@@ -673,44 +765,106 @@ ${to},
 
 महोदय,
 
-सविनय निवेदन है कि मैं ${name}, ${cls} का छात्र/कर्मचारी हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे अवकाश/अनुमति की आवश्यकता है। 
+सविनय निवेदन है कि मैं ${name}, ${cls} का छात्र/कर्मचारी हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे आवश्यक अनुमति/अवकाश की आवश्यकता है।
 
-कृपया मेरी इस प्रार्थना को स्वीकार करें और मुझे अनुमति प्रदान करें। मैं आपका आभारी रहूँगा।
+कृपया मेरी इस प्रार्थना को स्वीकार करें और मुझे अनुमति प्रदान करें। मैं आपका सदैव आभारी रहूँगा।
 
 धन्यवाद।
 
 भवदीय,
 ${name}
-${cls}
-[संपर्क नंबर]`;
-        } else {
-            appText = `To,
+${cls}`;
+        } else if(category === 'police') {
+            templateHi = `सेवा में,
 ${to},
-[School/Office Name]
-[City Name]
+[पुलिस स्टेशन का नाम, जिला]
 
-Date: ${today}
+दिनांक: ${today}
 
-Subject: ${subject}
+विषय: ${subject}
 
-Respected Sir/Madam,
+महोदय,
 
-I am ${name}, a student/employee of ${cls}. I am writing this application to inform you that I need leave/permission regarding ${details || subject}.
+मैं ${name}, ${cls} रहने वाला/वाली हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मैं यह शिकायत/आवेदन पत्र प्रस्तुत कर रहा हूँ।
 
-Kindly accept my application and grant me the permission. I shall be highly thankful to you.
+कृपया मेरी शिकायत पर उचित कार्रवाई करने की कृपा करें।
 
-Thank you.
+धन्यवाद।
 
-Yours sincerely,
+आपका विश्वासी,
 ${name}
-${cls}
-[Contact Number]`;
+${cls}`;
+        } else if(category === 'hospital') {
+            templateHi = `सेवा में,
+${to},
+[अस्पताल का नाम व पता]
+
+दिनांक: ${today}
+
+विषय: ${subject}
+
+महोदय,
+
+मैं ${name}, ${cls} हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे चिकित्सकीय सहायता/अवकाश की आवश्यकता है।
+
+कृपया मेरी सहायता करें।
+
+धन्यवाद।
+
+भवदीय,
+${name}
+${cls}`;
+        } else if(category === 'pm' || category === 'cm') {
+            templateHi = `सेवा में,
+${to},
+[कार्यालय का पता]
+
+दिनांक: ${today}
+
+विषय: ${subject}
+
+माननीय महोदय,
+
+मैं ${name}, ${cls} का निवासी हूँ। मैं आपका ध्यान ${details || subject} की ओर आकर्षित करना चाहता हूँ। कृपया इस विषय पर उचित ध्यान देकर आवश्यक कार्रवाई करने की कृपा करें।
+
+इसके लिए मैं आपका आभारी रहूँगा।
+
+सादर,
+${name}
+${cls}`;
+        } else {
+            // Sarpanch / Tehsil / Electricity / General
+            templateHi = `सेवा में,
+${to},
+[विभाग / ग्राम पंचायत / कार्यालय का नाम]
+
+दिनांक: ${today}
+
+विषय: ${subject}
+
+महोदय,
+
+सविनय निवेदन है कि मैं ${name}, ${cls} हूँ। ${details || subject} के संबंध में मैं यह आवेदन प्रस्तुत कर रहा हूँ। कृपया मेरी समस्या का समाधान करने की कृपा करें।
+
+धन्यवाद।
+
+भवदीय,
+${name}
+${cls}`;
         }
 
-        const result = document.getElementById('appResult');
-        result.style.display = "block";
-        result.innerText = appText;
-        document.getElementById('copyAppBtn').style.display = "block";
+        resultBox.style.display = "block";
+        resultBox.innerText = "एप्लीकेशन तैयार हो रही है (भाषा अनुवाद हो रहा है)...";
+        actions.style.display = "none";
+
+        // Translate to selected Indian language
+        let finalText = templateHi;
+        if(lang !== 'hi') {
+            finalText = await translateToIndianLang(templateHi, lang);
+        }
+
+        resultBox.innerText = finalText;
+        actions.style.display = "block";
     };
 
     window.copyApplication = function() {
@@ -720,6 +874,22 @@ ${cls}
         }).catch(() => {
             alert("कॉपी नहीं हो पाई, कृपया मैन्युअली सेलेक्ट करें।");
         });
+    };
+
+    window.shareApplicationWhatsApp = function() {
+        const text = document.getElementById('appResult').innerText;
+        if(!text) return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    };
+
+    window.downloadApplicationPDF = function() {
+        const text = document.getElementById('appResult').innerText;
+        if(!text) return alert("पहले एप्लीकेशन बनाएं!");
+        document.getElementById('docName').value = "Application";
+        document.getElementById('docText').value = text;
+        closePanel('appWriterPanel');
+        openPanel('docPanel');
+        window.downloadDoc();
     };
 
     // --- SOS LOGIC ---
@@ -877,7 +1047,7 @@ ${cls}
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#2678e8'; ctx.fillRect(0, 0, canvas.width, 120);
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 36px Arial'; ctx.fillText('∞ ONE LIFE', 40, 55);
-        ctx.font = '18px Arial'; ctx.fillText('Safety & Communication App', 40, 85);
+        ctx.font = '18px Arial'; ctx.fillText('All India Application & Safety App', 40, 85);
 
         const now = new Date();
         ctx.font = '14px Arial'; ctx.textAlign = 'right';
@@ -890,18 +1060,24 @@ ${cls}
 
         ctx.fillStyle = '#333333'; ctx.font = '20px Arial';
         const maxWidth = canvas.width - 80; const lineHeight = 30; let y = 220;
-        const words = text.split(' '); let line = '';
-        for(let n = 0; n < words.length; n++) {
-            const testLine = line + words[n] + ' ';
-            if(ctx.measureText(testLine).width > maxWidth && n > 0) {
-                ctx.fillText(line, 40, y); line = words[n] + ' '; y += lineHeight;
-                if(y > canvas.height - 100) break;
-            } else { line = testLine; }
+        const paragraphs = text.split('\n');
+        
+        for(let p of paragraphs) {
+            const words = p.split(' '); let line = '';
+            for(let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                if(ctx.measureText(testLine).width > maxWidth && n > 0) {
+                    ctx.fillText(line, 40, y); line = words[n] + ' '; y += lineHeight;
+                    if(y > canvas.height - 80) break;
+                } else { line = testLine; }
+            }
+            ctx.fillText(line, 40, y);
+            y += lineHeight;
+            if(y > canvas.height - 80) break;
         }
-        ctx.fillText(line, 40, y);
 
         ctx.fillStyle = '#888888'; ctx.font = '14px Arial'; ctx.textAlign = 'center';
-        ctx.fillText('Generated by ONE LIFE App • Connect Everyone', canvas.width/2, canvas.height - 40);
+        ctx.fillText('Generated by ONE LIFE App', canvas.width/2, canvas.height - 40);
 
         doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
         doc.save(name + '.pdf');
