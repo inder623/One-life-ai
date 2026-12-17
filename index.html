@@ -98,11 +98,6 @@
 
         #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
 
-        /* Fun Effects Camera Styles */
-        #effectCameraVideo { width: 100%; border-radius: 12px; background: #000; display: none; margin-bottom: 10px; }
-        #effectOverlayCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
-        .camera-wrapper { position: relative; width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: #000; }
-
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
     </style>
 </head>
@@ -133,7 +128,7 @@
             <div class="grid">
                 <div class="tile" onclick="openPanel('usersPanel')"><span>💬</span><b>My Chat</b></div>
                 <div class="tile" onclick="openPanel('fakeChatPanel')"><span>🎭</span><b>Fake Chat</b></div>
-                <div class="tile" onclick="openPanel('effectsPanel')"><span>🤡</span><b>Fun Effects</b></div>
+                <div class="tile" onclick="openPanel('appWriterPanel')"><span>📝</span><b>Application Writer</b></div>
                 
                 <div class="tile" onclick="openPanel('sosPanel')"><span>🚨</span><b>SOS Alert</b></div>
                 <div class="tile" onclick="openPanel('safetyPanel')"><span>🛡️</span><b>Safety Check</b></div>
@@ -203,30 +198,28 @@
         <button id="downloadFakeBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="downloadFakeChat()"><i class="fas fa-download"></i> स्क्रीनशॉट डाउनलोड करें</button>
     </div>
 
-    <!-- FUN FACE FILTERS PANEL -->
-    <div class="panel" id="effectsPanel">
-        <div class="panel-head"><button onclick="closePanel('effectsPanel')"><i class="fas fa-arrow-left"></i></button><h3>Fun Face Filters</h3></div>
+    <!-- APPLICATION WRITER PANEL -->
+    <div class="panel" id="appWriterPanel">
+        <div class="panel-head"><button onclick="closePanel('appWriterPanel')"><i class="fas fa-arrow-left"></i></button><h3>Application Writer</h3></div>
         
-        <div class="camera-wrapper">
-            <video id="effectCameraVideo" autoplay playsinline muted></video>
-            <canvas id="effectOverlayCanvas"></canvas>
-        </div>
+        <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जरूरत के अनुसार एप्लीकेशन बनाएं (हिंदी या इंग्लिश में):</p>
         
-        <p style="color:var(--text-muted); font-size:13px; margin-bottom:5px;">इफेक्ट चुनें:</p>
-        <select id="effectSelect" onchange="changeEffect()">
-            <option value="none">कोई इफेक्ट नहीं (None)</option>
-            <option value="glasses">चश्मा (Sunglasses)</option>
-            <option value="mustache">मूंछ (Mustache)</option>
-            <option value="hat">टोपी (Hat)</option>
-            <option value="crown">ताज (Crown)</option>
-            <option value="dog">कुत्ते के कान (Dog Ears)</option>
+        <select id="appLang">
+            <option value="hi">हिंदी (Hindi)</option>
+            <option value="en">English</option>
         </select>
         
-        <button id="startEffectCamBtn" class="action-btn" style="background:var(--primary);" onclick="startEffectCamera()">कैमरा शुरू करें</button>
-        <button id="stopEffectCamBtn" class="action-btn" style="background:var(--danger); display:none;" onclick="stopEffectCamera()">कैमरा बंद करें</button>
-        <button id="captureEffectBtn" class="action-btn" style="background:var(--success); display:none;" onclick="captureEffectPhoto()">📸 फोटो खींचें</button>
+        <input type="text" id="appName" placeholder="आपका नाम (Your Name)">
+        <input type="text" id="appClass" placeholder="कक्षा/पद (Class/Designation)">
+        <input type="text" id="appTo" placeholder="किसे संबोधित करना है (Principal/Manager)">
+        <input type="text" id="appSubject" placeholder="विषय (e.g. Sick Leave, Fee Concession)">
+        <textarea id="appDetails" placeholder="थोड़ा विवरण लिखें (जैसे: 2 दिन की बीमारी की छुट्टी चाहिए)..." style="height:80px;"></textarea>
         
-        <div id="effectStatus" style="text-align:center; color:var(--text-muted); font-size:12px; margin-top:10px;"></div>
+        <button class="action-btn" style="background:var(--primary);" onclick="generateApplication()"><i class="fas fa-magic"></i> एप्लीकेशन बनाएं (Generate)</button>
+        
+        <div id="appResult" style="background:var(--tile-bg); padding:15px; border-radius:10px; border:1px solid var(--border); white-space:pre-wrap; font-size:14px; display:none; margin-top:10px;"></div>
+        
+        <button id="copyAppBtn" class="action-btn" style="background:var(--success); display:none; margin-top:10px;" onclick="copyApplication()"><i class="fas fa-copy"></i> कॉपी करें (Copy)</button>
     </div>
 
     <!-- Incoming Call Popup (kept for compatibility) -->
@@ -278,7 +271,6 @@
         <div id="safetyResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-weight: bold; border:1px solid var(--border);"></div>
     </div>
 
-    <!-- AGE CALCULATOR PANEL -->
     <div class="panel" id="agePanel">
         <div class="panel-head"><button onclick="closePanel('agePanel')"><i class="fas fa-arrow-left"></i></button><h3>Age Calculator</h3></div>
         <p style="color:var(--text-muted); font-size:14px; margin-bottom:10px;">अपनी जन्मतिथि चुनें और अपनी उम्र देखें:</p>
@@ -287,7 +279,6 @@
         <div id="ageResult" style="margin-top: 15px; background: var(--tile-bg); padding: 15px; border-radius: 10px; font-size: 14px; line-height: 1.8; border:1px solid var(--border); display: none;"></div>
     </div>
 
-    <!-- QR SCANNER PANEL -->
     <div class="panel" id="qrPanel">
         <div class="panel-head"><button onclick="closePanel('qrPanel')"><i class="fas fa-arrow-left"></i></button><h3>QR Code Scanner</h3></div>
         <div id="qr-reader"></div>
@@ -656,6 +647,81 @@
         });
     }
 
+    // --- APPLICATION WRITER LOGIC ---
+    window.generateApplication = function() {
+        const lang = document.getElementById('appLang').value;
+        const name = document.getElementById('appName').value.trim() || "[आपका नाम]";
+        const cls = document.getElementById('appClass').value.trim() || "[कक्षा/पद]";
+        const to = document.getElementById('appTo').value.trim() || (lang === 'hi' ? "प्रधानाचार्य महोदय" : "The Principal");
+        const subject = document.getElementById('appSubject').value.trim();
+        const details = document.getElementById('appDetails').value.trim();
+        
+        if(!subject) return alert("कृपया विषय (Subject) लिखें!");
+
+        let appText = "";
+        const today = new Date().toLocaleDateString('en-GB');
+
+        if(lang === 'hi') {
+            appText = `सेवा में,
+${to},
+[स्कूल/ऑफिस का नाम]
+[शहर का नाम]
+
+दिनांक: ${today}
+
+विषय: ${subject}
+
+महोदय,
+
+सविनय निवेदन है कि मैं ${name}, ${cls} का छात्र/कर्मचारी हूँ। मैं आपको सूचित करना चाहता हूँ कि ${details || subject} के संबंध में मुझे अवकाश/अनुमति की आवश्यकता है। 
+
+कृपया मेरी इस प्रार्थना को स्वीकार करें और मुझे अनुमति प्रदान करें। मैं आपका आभारी रहूँगा।
+
+धन्यवाद।
+
+भवदीय,
+${name}
+${cls}
+[संपर्क नंबर]`;
+        } else {
+            appText = `To,
+${to},
+[School/Office Name]
+[City Name]
+
+Date: ${today}
+
+Subject: ${subject}
+
+Respected Sir/Madam,
+
+I am ${name}, a student/employee of ${cls}. I am writing this application to inform you that I need leave/permission regarding ${details || subject}.
+
+Kindly accept my application and grant me the permission. I shall be highly thankful to you.
+
+Thank you.
+
+Yours sincerely,
+${name}
+${cls}
+[Contact Number]`;
+        }
+
+        const result = document.getElementById('appResult');
+        result.style.display = "block";
+        result.innerText = appText;
+        document.getElementById('copyAppBtn').style.display = "block";
+    };
+
+    window.copyApplication = function() {
+        const text = document.getElementById('appResult').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert("एप्लीकेशन कॉपी हो गई!");
+        }).catch(() => {
+            alert("कॉपी नहीं हो पाई, कृपया मैन्युअली सेलेक्ट करें।");
+        });
+    };
+
     // --- SOS LOGIC ---
     window.triggerSOS = function() {
         const status = document.getElementById('sosStatus');
@@ -794,177 +860,6 @@
                 document.getElementById('qr-stop-btn').style.display = 'none';
             }).catch(err => console.log("QR Stop Error:", err));
         }
-    };
-
-    // --- FUN FACE FILTERS LOGIC (MediaPipe Face Landmarker) ---
-    let effectStream = null;
-    let faceLandmarker = null;
-    let effectAnimationId = null;
-    let currentEffect = 'none';
-
-    async function initFaceLandmarker() {
-        if(faceLandmarker) return faceLandmarker;
-        try {
-            const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");
-            const filesetResolver = await vision.FilesetResolver.forVisionTasks(
-                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-            );
-            faceLandmarker = await vision.FaceLandmarker.createFromOptions(filesetResolver, {
-                baseOptions: {
-                    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task",
-                    delegate: "GPU"
-                },
-                runningMode: "VIDEO",
-                numFaces: 1,
-                minFaceDetectionConfidence: 0.4,
-                minFacePresenceConfidence: 0.4
-            });
-            return faceLandmarker;
-        } catch(e) {
-            console.error("MediaPipe load error:", e);
-            document.getElementById('effectStatus').innerText = "फेस ट्रैकिंग लोड नहीं हुई। कृपया इंटरनेट चेक करें।";
-            return null;
-        }
-    }
-
-    window.startEffectCamera = async function() {
-        try {
-            const video = document.getElementById('effectCameraVideo');
-            effectStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
-            video.srcObject = effectStream;
-            await video.play();
-            video.style.display = 'block';
-
-            const canvas = document.getElementById('effectOverlayCanvas');
-            canvas.style.display = 'block';
-            canvas.width = video.videoWidth || 640;
-            canvas.height = video.videoHeight || 480;
-
-            document.getElementById('startEffectCamBtn').style.display = 'none';
-            document.getElementById('stopEffectCamBtn').style.display = 'block';
-            document.getElementById('captureEffectBtn').style.display = 'block';
-            document.getElementById('effectStatus').innerText = "फेस ट्रैकिंग शुरू हो रही है...";
-
-            const landmarker = await initFaceLandmarker();
-            if(!landmarker) return;
-
-            document.getElementById('effectStatus').innerText = "✅ फेस ट्रैकिंग चालू है! चेहरा कैमरे के सामने रखें।";
-            runEffectLoop(video, canvas, landmarker);
-
-        } catch(e) {
-            alert("कैमरा नहीं खुला: " + e.message);
-        }
-    };
-
-    function runEffectLoop(video, canvas, landmarker) {
-        if(effectAnimationId) cancelAnimationFrame(effectAnimationId);
-        const ctx = canvas.getContext('2d');
-        let lastTime = -1;
-
-        function render() {
-            if(video.readyState >= 2) {
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-                const timestamp = performance.now();
-                if(video.currentTime !== lastTime) {
-                    lastTime = video.currentTime;
-                    try {
-                        const result = landmarker.detectForVideo(video, timestamp);
-                        if(result.faceLandmarks && result.faceLandmarks.length > 0) {
-                            drawEffectOnFace(ctx, result.faceLandmarks[0], canvas.width, canvas.height, currentEffect);
-                        }
-                    } catch(e) { /* ignore frame errors */ }
-                }
-            }
-            effectAnimationId = requestAnimationFrame(render);
-        }
-        render();
-    }
-
-    function drawEffectOnFace(ctx, landmarks, w, h, effect) {
-        if(effect === 'none') return;
-
-        // Landmark indices (MediaPipe Face Mesh)
-        const leftEye = landmarks[33];     // outer corner of subject's right eye
-        const rightEye = landmarks[263];   // outer corner of subject's left eye
-        const noseTip = landmarks[1];      // nose tip
-        const chin = landmarks[152];       // chin
-        const forehead = landmarks[10];    // top of forehead
-
-        const leftEyeX = leftEye.x * w, leftEyeY = leftEye.y * h;
-        const rightEyeX = rightEye.x * w, rightEyeY = rightEye.y * h;
-        const eyeDistance = Math.hypot(rightEyeX - leftEyeX, rightEyeY - leftEyeY);
-
-        const faceCenterX = ((leftEyeX + rightEyeX) / 2);
-        const faceCenterY = ((leftEyeY + rightEyeY) / 2);
-        const faceWidth = eyeDistance * 2.2;
-        const faceHeight = Math.abs(chin.y - forehead.y) * h;
-
-        ctx.save();
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        if(effect === 'glasses') {
-            const size = eyeDistance * 0.8;
-            ctx.font = `${size}px Arial`;
-            ctx.fillText('🕶️', faceCenterX, faceCenterY - eyeDistance * 0.1);
-        } else if(effect === 'mustache') {
-            const size = eyeDistance * 0.7;
-            const mouthY = faceCenterY + eyeDistance * 1.1;
-            ctx.font = `${size}px Arial`;
-            ctx.fillText('〰️', faceCenterX, mouthY);
-        } else if(effect === 'hat') {
-            const size = eyeDistance * 1.1;
-            const hatY = faceCenterY - eyeDistance * 1.2;
-            ctx.font = `${size}px Arial`;
-            ctx.fillText('🎩', faceCenterX, hatY);
-        } else if(effect === 'crown') {
-            const size = eyeDistance * 1.2;
-            const crownY = faceCenterY - eyeDistance * 1.3;
-            ctx.font = `${size}px Arial`;
-            ctx.fillText('👑', faceCenterX, crownY);
-        } else if(effect === 'dog') {
-            const size = eyeDistance * 1.5;
-            const dogY = faceCenterY - eyeDistance * 1.4;
-            ctx.font = `${size}px Arial`;
-            ctx.fillText('🐶', faceCenterX, dogY);
-        }
-        ctx.restore();
-    }
-
-    window.changeEffect = function() {
-        currentEffect = document.getElementById('effectSelect').value;
-    };
-
-    window.stopEffectCamera = function() {
-        if(effectAnimationId) { cancelAnimationFrame(effectAnimationId); effectAnimationId = null; }
-        if(effectStream) { effectStream.getTracks().forEach(t => t.stop()); effectStream = null; }
-        document.getElementById('effectCameraVideo').style.display = 'none';
-        document.getElementById('effectOverlayCanvas').style.display = 'none';
-        document.getElementById('startEffectCamBtn').style.display = 'block';
-        document.getElementById('stopEffectCamBtn').style.display = 'none';
-        document.getElementById('captureEffectBtn').style.display = 'none';
-        document.getElementById('effectStatus').innerText = "";
-    };
-
-    window.captureEffectPhoto = function() {
-        const video = document.getElementById('effectCameraVideo');
-        const canvas = document.getElementById('effectOverlayCanvas');
-        if(!video.srcObject) return alert("कृपया पहले कैमरा शुरू करें!");
-
-        const combined = document.createElement('canvas');
-        combined.width = video.videoWidth;
-        combined.height = video.videoHeight;
-        const ctx = combined.getContext('2d');
-        ctx.drawImage(video, 0, 0);
-        ctx.drawImage(canvas, 0, 0);
-
-        const link = document.createElement('a');
-        link.download = 'one-life-effect-' + Date.now() + '.png';
-        link.href = combined.toDataURL('image/png');
-        link.click();
     };
 
     // --- PROFESSIONAL PDF GENERATOR ---
