@@ -43,7 +43,7 @@ nav span{font-size:1.25rem}
 </style>
 </head>
 <body>
-<header><span>🛡️ ONE LIFE</span><span style="font-size:.72rem;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:99px">All Tools</span></header>
+<header><span>🛡️ ONE LIFE</span><span style="font-size:.72rem;background:rgba(255,255,255,.2);padding:3px 8px;border-radius:99px">v4.0</span></header>
 <main>
 
 <!-- HOME -->
@@ -110,22 +110,61 @@ nav span{font-size:1.25rem}
   </div>
 </section>
 
-<!-- TRANSLATE -->
+<!-- TRANSLATE (40+ LANGUAGES) -->
 <section id="s-tr" class="scr">
   <button class="bk" onclick="go('home')">← Home</button>
-  <div class="card"><h2>🌐 Translator</h2>
+  <div class="card"><h2>🌐 Translator (40+ भाषाएँ)</h2>
     <div class="g2">
-      <select id="ts"><option value="auto">Auto</option><option value="hi">हिंदी</option><option value="en">English</option><option value="pa">ਪੰਜਾਬੀ</option><option value="ur">اردو</option><option value="bn">বাংলা</option><option value="mr">मराठी</option><option value="ta">தமிழ்</option></select>
-      <select id="tt"><option value="en">English</option><option value="hi" selected>हिंदी</option><option value="pa">ਪੰਜਾਬੀ</option><option value="ur">اردو</option><option value="bn">বাংলা</option><option value="mr">मराठी</option><option value="ta">தமிழ்</option></select>
+      <div><label>From (स्रोत)</label>
+      <select id="ts">
+        <option value="auto">Auto Detect</option>
+        <option value="hi">हिंदी (Hindi)</option><option value="en">English</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option><option value="ur">اردو (Urdu)</option>
+        <option value="bn">বাংলা (Bengali)</option><option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option><option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option><option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option><option value="or">ଓଡ଼ିଆ (Odia)</option>
+        <option value="as">অসমীয়া (Assamese)</option><option value="ne">नेपाली (Nepali)</option>
+        <option value="sa">संस्कृत (Sanskrit)</option><option value="sd">سنڌي (Sindhi)</option>
+        <option value="ks">کٲشُر (Kashmiri)</option><option value="ar">العربية (Arabic)</option>
+        <option value="es">Español (Spanish)</option><option value="fr">Français (French)</option>
+        <option value="de">Deutsch (German)</option><option value="ru">Русский (Russian)</option>
+        <option value="zh-CN">中文 (Chinese)</option><option value="ja">日本語 (Japanese)</option>
+        <option value="ko">한국어 (Korean)</option><option value="pt">Português</option>
+        <option value="it">Italiano</option><option value="tr">Türkçe</option>
+        <option value="th">ไทย (Thai)</option><option value="vi">Tiếng Việt</option>
+        <option value="id">Bahasa Indonesia</option><option value="fa">فارسی (Persian)</option>
+        <option value="nl">Nederlands</option><option value="sw">Kiswahili</option>
+      </select></div>
+      <div><label>To (लक्ष्य)</label>
+      <select id="tt">
+        <option value="en">English</option><option value="hi" selected>हिंदी (Hindi)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option><option value="ur">اردو (Urdu)</option>
+        <option value="bn">বাংলা (Bengali)</option><option value="mr">मराठी (Marathi)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option><option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option><option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="ml">മലയാളം (Malayalam)</option><option value="or">ଓଡ଼ିଆ (Odia)</option>
+        <option value="as">অসমীয়া (Assamese)</option><option value="ne">नेपाली (Nepali)</option>
+        <option value="sa">संस्कृत (Sanskrit)</option><option value="sd">سنڌي (Sindhi)</option>
+        <option value="ar">العربية (Arabic)</option><option value="es">Español (Spanish)</option>
+        <option value="fr">Français (French)</option><option value="de">Deutsch (German)</option>
+        <option value="ru">Русский (Russian)</option><option value="zh-CN">中文 (Chinese)</option>
+        <option value="ja">日本語 (Japanese)</option><option value="ko">한국어 (Korean)</option>
+        <option value="pt">Português</option><option value="it">Italiano</option>
+        <option value="tr">Türkçe</option><option value="th">ไทย (Thai)</option>
+        <option value="vi">Tiếng Việt</option><option value="id">Bahasa Indonesia</option>
+        <option value="fa">فارسی (Persian)</option><option value="nl">Nederlands</option>
+      </select></div>
     </div>
-    <label>लिखें</label><textarea id="tin" placeholder="यहाँ लिखें..."></textarea>
-    <button class="btn" onclick="doTr()">Translate</button>
-    <div id="tout" class="out">अनुवाद...</div>
+    <label>लिखें (Input Text)</label><textarea id="tin" placeholder="यहाँ टेक्स्ट लिखें..."></textarea>
+    <button class="btn" onclick="doTr()">अनुवाद करें (Translate)</button>
+    <label>अनुवाद (Result):</label>
+    <div id="tout" class="out">अनुवाद यहाँ दिखेगा...</div>
     <div class="g2"><button class="btn b2 sm" onclick="copyT()">📋 Copy</button><button class="btn bw sm" onclick="speakT()">🔊 सुनें</button></div>
   </div>
 </section>
 
-<!-- MY / AI CHAT -->
+<!-- AI CHAT -->
 <section id="s-chat" class="scr">
   <button class="bk" onclick="go('home')">← Home</button>
   <div class="card"><h2>💬 My Chat / AI</h2>
@@ -190,26 +229,69 @@ nav span{font-size:1.25rem}
     <input type="file" id="medIn" accept="image/*,video/*" onchange="showMed()">
     <div id="medBox" style="margin-top:10px"></div>
     <button class="btn bw" onclick="shareMed()">📤 WhatsApp / Share करें</button>
-    <p style="font-size:.8rem;color:#555">गैलरी से फोटो या वीडियो चुनकर सीधे दोस्तों को भेजें।</p>
   </div>
 </section>
 
-<!-- APPLICATION WRITER -->
+<!-- APPLICATION WRITER (ALL DEPARTMENTS) -->
 <section id="s-app" class="scr">
   <button class="bk" onclick="go('home')">← Home</button>
   <div class="card"><h2>📝 Application / पत्र लेखक</h2>
-    <label>टेम्पलेट</label>
+    <label>विभाग / टेम्पलेट चुनें</label>
     <select id="tpl" onchange="loadTpl()">
-      <option value="">-- चुनें --</option>
-      <option value="leave">छुट्टी आवेदन</option>
-      <option value="bank">बैंक KYC आवेदन</option>
-      <option value="police">पुलिस शिकायत</option>
-      <option value="job">नौकरी आवेदन</option>
+      <option value="">-- अपना विभाग चुनें --</option>
+      <optgroup label="🏫 शिक्षा (School / College)">
+        <option value="school_leave">स्कूल छुट्टी आवेदन</option>
+        <option value="school_fee">स्कूल फीस माफी आवेदन</option>
+        <option value="school_tc">TC / स्थानांतरण प्रमाण पत्र</option>
+        <option value="school_marksheet">अंकतालिका / प्रमाण पत्र हेतु</option>
+      </optgroup>
+      <optgroup label="🏥 अस्पताल (Hospital)">
+        <option value="hosp_med">मेडिकल सर्टिफिकेट हेतु</option>
+        <option value="hosp_help">इलाज हेतु आर्थिक सहायता</option>
+        <option value="hosp_complaint">अस्पताल शिकायत / सफाई</option>
+      </optgroup>
+      <optgroup label="🚓 पुलिस (Police)">
+        <option value="pol_fir">पुलिस शिकायत / FIR</option>
+        <option value="pol_char">चरित्र प्रमाण पत्र (Character Cert)</option>
+        <option value="pol_noc">NOC / अनापत्ति प्रमाण पत्र</option>
+      </optgroup>
+      <optgroup label="🏛️ प्रशासन (Prashasan / Tehsil)">
+        <option value="adm_caste">जाति प्रमाण पत्र</option>
+        <option value="adm_res">निवास प्रमाण पत्र</option>
+        <option value="adm_income">आय प्रमाण पत्र</option>
+      </optgroup>
+      <optgroup label="🏘️ ग्राम पंचायत (Gram Panchayat)">
+        <option value="gp_water">हैंडपंप / पानी की समस्या</option>
+        <option value="gp_road">सड़क / नाली निर्माण</option>
+        <option value="gp_house">आवास योजना / मकान</option>
+      </optgroup>
+      <optgroup label="⚡ विद्युत विभाग (Bijli Vibhag)">
+        <option value="elec_bill">बिजली बिल शिकायत</option>
+        <option value="elec_meter">मीटर ठीक कराने हेतु</option>
+        <option value="elec_new">नया बिजली कनेक्शन</option>
+      </optgroup>
+      <optgroup label="👨‍💼 SDM / Collector">
+        <option value="sdm_relief">SDM - आपदा / राहत सहायता</option>
+        <option value="sdm_comp">SDM - शिकायत निवारण</option>
+        <option value="col_comp">Collector - जनसुनवाई / शिकायत</option>
+        <option value="col_scheme">Collector - सरकारी योजना लाभ</option>
+      </optgroup>
+      <optgroup label="🏦 अन्य (Bank / Job / Pension)">
+        <option value="bank_kyc">बैंक KYC / खाता</option>
+        <option value="job_apply">नौकरी हेतु आवेदन</option>
+        <option value="pension">पेंशन / राशन कार्ड</option>
+      </optgroup>
     </select>
-    <label>प्रति (To)</label><input id="aTo">
-    <label>विषय (Subject)</label><input id="aSub">
-    <label>पूरा पत्र</label><textarea id="aBody" style="min-height:150px"></textarea>
-    <button class="btn" onclick="appPDF()">📥 PDF डाउनलोड</button>
+
+    <label>प्रति (To - जिसे संबोधित करना है)</label>
+    <input id="aTo" placeholder="जैसे: प्रधानाचार्य महोदय, राजकीय विद्यालय">
+    <label>विषय (Subject)</label>
+    <input id="aSub" placeholder="आवेदन का विषय">
+    <label>पूरा पत्र / आवेदन (आप इसे बदल भी सकते हैं)</label>
+    <textarea id="aBody" style="min-height:190px" placeholder="टेम्पलेट चुनने पर यहाँ पत्र अपने-आप आ जाएगा..."></textarea>
+
+    <button class="btn" onclick="appPDF()">📥 PDF डाउनलोड करें</button>
+    <button class="btn bw sm" onclick="shareAppText()">📤 WhatsApp पर भेजें</button>
   </div>
 </section>
 
@@ -227,6 +309,7 @@ nav span{font-size:1.25rem}
     </div>
   </div>
 </section>
+
 <!-- FAKE MESSAGE -->
 <section id="s-fm" class="scr">
   <button class="bk" onclick="go('home')">← Home</button>
@@ -271,7 +354,7 @@ nav span{font-size:1.25rem}
   <button onclick="go('home')"><span>🏠</span>Home</button>
   <button onclick="go('sos')"><span>🆘</span>SOS</button>
   <button onclick="go('tr')"><span>🌐</span>Translate</button>
-  <button onclick="go('fc')"><span>📸</span>Fake SS</button>
+  <button onclick="go('app')"><span>📝</span>App Writer</button>
   <button onclick="go('task')"><span>📒</span>Task</button>
 </nav>
 
@@ -364,20 +447,48 @@ async function shareMed(){
   alert('फाइल डाउनलोड/शेयर मेनू खुल रहा है'); const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
 }
 
-// APPLICATION
+// APPLICATION WRITER TEMPLATES
 function loadTpl(){
-  const v=tpl.value, m={
-    leave:['छुट्टी हेतु आवेदन','प्रधानाचार्य महोदय','सविनय निवेदन है कि मुझे ___ दिनों का अवकाश चाहिए। कृपया स्वीकृति दें।\n\nधन्यवाद\nनाम:\nकक्षा:\nदिनांक:'],
-    bank:['बैंक KYC हेतु आवेदन','शाखा प्रबंधक महोदय','मेरा खाता संख्या ___ है। कृपया KYC अपडेट करने की कृपा करें।\n\nधन्यवाद\nनाम:\nमोबाइल:'],
-    police:['पुलिस शिकायत','थानाध्यक्ष महोदय','मैं ___ निवासी हूँ। दिनांक ___ को मेरे साथ ___ घटना हुई। कृपया उचित कार्यवाही करें।\n\nनाम:\nपता:\nदिनांक:'],
-    job:['नौकरी हेतु आवेदन','मानव संसाधन प्रबंधक','मैं पद ___ हेतु आवेदन करना चाहता हूँ। मेरी योग्यता ___ है। कृपया विचार करें।\n\nधन्यवाद\nनाम:\nमोबाइल:']
+  const v=tpl.value;
+  const T={
+    school_leave:['प्रधानाचार्य महोदय, राजकीय उच्च माध्यमिक विद्यालय','अवकाश हेतु आवेदन','सविनय निवेदन है कि मैं कक्षा ___ का छात्र/छात्रा हूँ। मुझे ___ दिनों के लिए बीमारी/घर के आवश्यक कार्य के कारण अवकाश की आवश्यकता है। कृपया मुझे अवकाश प्रदान करने की कृपा करें।\n\nधन्यवाद\nनाम: \nकक्षा: \nरोल नं: \nदिनांक: '],
+    school_fee:['प्रधानाचार्य महोदय','विद्यालय शुल्क माफी हेतु आवेदन','सविनय निवेदन है कि मेरे परिवार की आर्थिक स्थिति कमजोर है। मैं अपनी विद्यालय फीस जमा नहीं कर पा रहा हूँ। कृपया मेरी फीस माफ करने या किश्तों में जमा करने की अनुमति देने की कृपा करें।\n\nधन्यवाद\nनाम: \nकक्षा: \nदिनांक: '],
+    school_tc:['प्रधानाचार्य महोदय','स्थानांतरण प्रमाण पत्र (TC) हेतु आवेदन','सविनय निवेदन है कि मैं इस विद्यालय में कक्षा ___ में अध्ययनरत हूँ। मेरे पिताजी का स्थानांतरण हो गया है, अतः मुझे दूसरे विद्यालय में प्रवेश हेतु टीसी की आवश्यकता है। कृपया टीसी जारी करने की कृपा करें।\n\nधन्यवाद\nनाम: \nकक्षा: \nदिनांक: '],
+    school_marksheet:['प्रधानाचार्य महोदय','अंकतालिका / प्रमाण पत्र हेतु आवेदन','सविनय निवेदन है कि मुझे आगे की पढ़ाई/नौकरी हेतु मेरी मूल अंकतालिका एवं चरित्र प्रमाण पत्र की आवश्यकता है। कृपया प्रमाण पत्र उपलब्ध कराने की कृपा करें।\n\nधन्यवाद\nनाम: \nकक्षा: \nदिनांक: '],
+    hosp_med:['सिविल सर्जन / अस्पताल अधीक्षक महोदय','मेडिकल सर्टिफिकेट हेतु आवेदन','महोदय, मुझे सरकारी योजना/नौकरी/बीमा हेतु मेडिकल सर्टिफिकेट की आवश्यकता है। कृपया मेरी जांच कर मेडिकल सर्टिफिकेट जारी करने की कृपा करें।\n\nरोगी का नाम: \nउम्र: \nपता: \nदिनांक: '],
+    hosp_help:['अस्पताल अधीक्षक / मुख्य चिकित्सा अधिकारी','इलाज हेतु आर्थिक सहायता आवेदन','महोदय, मेरे परिवार का सदस्य गंभीर बीमारी से पीड़ित है और इलाज में आर्थिक दिक्कत आ रही है। कृपया आर्थिक सहायता / मुफ्त इलाज प्रदान करने की कृपा करें।\n\nरोगी: \nबीमारी: \nपता: \nदिनांक: '],
+    hosp_complaint:['अस्पताल अधीक्षक महोदय','अस्पताल व्यवस्था शिकायत','महोदय, आपके अस्पताल में सफाई/दवा/डॉक्टर की अनुपस्थिति जैसी समस्या के कारण मरीजों को परेशानी हो रही है। कृपया उचित सुधार करने की कृपा करें।\n\nशिकायतकर्ता: \nदिनांक: '],
+    pol_fir:['थानाध्यक्ष महोदय','प्राथमिकी (FIR) दर्ज कराने हेतु आवेदन','महोदय, दिनांक ___ को मेरे साथ ___ घटना हुई। कृपया इस संबंध में प्राथमिकी दर्ज कर उचित कानूनी कार्यवाही करने की कृपा करें।\n\nनाम: \nपिता का नाम: \nपता: \nघटना विवरण: \nदिनांक: '],
+    pol_char:['थानाध्यक्ष महोदय','चरित्र प्रमाण पत्र हेतु आवेदन','महोदय, मैं ___ निवासी हूँ। मुझे नौकरी/शिक्षा हेतु चरित्र प्रमाण पत्र की आवश्यकता है। कृपया मेरा चरित्र प्रमाण पत्र जारी करने की कृपा करें।\n\nनाम: \nपता: \nदिनांक: '],
+    pol_noc:['थानाध्यक्ष / संबंधित अधिकारी','अनापत्ति प्रमाण पत्र (NOC) हेतु आवेदन','महोदय, कृपया मुझे ___ हेतु अनापत्ति प्रमाण पत्र (NOC) जारी करने की कृपा करें।\n\nनाम: \nपता: \nदिनांक: '],
+    adm_caste:['तहसीलदार / उप जिलाधिकारी महोदय','जाति प्रमाण पत्र हेतु आवेदन','महोदय, मुझे सरकारी योजनाओं व शिक्षा हेतु जाति प्रमाण पत्र की आवश्यकता है। कृपया मेरा जाति प्रमाण पत्र जारी करने की कृपा करें।\n\nनाम: \nपिता का नाम: \nपता: \nजाति: \nदिनांक: '],
+    adm_res:['तहसीलदार / लेखपाल महोदय','निवास प्रमाण पत्र हेतु आवेदन','महोदय, मैं ___ वर्षों से इस ग्राम/नगर में निवास कर रहा हूँ। कृपया मेरा निवास प्रमाण पत्र जारी करने की कृपा करें।\n\nनाम: \nपता: \nदिनांक: '],
+    adm_income:['तहसीलदार महोदय','आय प्रमाण पत्र हेतु आवेदन','महोदय, मुझे छात्रवृत्ति/योजना हेतु आय प्रमाण पत्र की आवश्यकता है। कृपया मेरा आय प्रमाण पत्र जारी करने की कृपा करें।\n\nनाम: \nपता: \nवार्षिक आय: \nदिनांक: '],
+    gp_water:['ग्राम प्रधान / ग्राम पंचायत सचिव महोदय','पेयजल / हैंडपंप समस्या हेतु आवेदन','महोदय, हमारे मोहल्ले का हैंडपंप/पानी की व्यवस्था खराब है, जिससे ग्रामीणों को पेयजल की भारी समस्या हो रही है। कृपया मरम्मत कराने की कृपा करें।\n\nग्राम: \nमोहल्ला: \nदिनांक: '],
+    gp_road:['ग्राम प्रधान / ग्राम पंचायत महोदय','सड़क / नाली निर्माण हेतु आवेदन','महोदय, हमारे गांव में सड़क/नाली की स्थिति बहुत खराब है। बरसात में आवागमन बंद हो जाता है। कृपया निर्माण कराने की कृपा करें।\n\nग्राम: \nदिनांक: '],
+    gp_house:['ग्राम प्रधान / खंड विकास अधिकारी','आवास योजना हेतु आवेदन','महोदय, मेरे परिवार के पास अपना पक्का मकान नहीं है। कृपया मुझे सरकारी आवास योजना का लाभ देने की कृपा करें।\n\nनाम: \nग्राम: \nदिनांक: '],
+    elec_bill:['अधिशासी अभियंता, विद्युत विभाग','बिजली बिल शिकायत हेतु आवेदन','महोदय, मेरा बिजली बिल गलत/अधिक आ रहा है। कृपया मीटर जांच कर बिल सुधारने की कृपा करें।\n\nउपभोक्ता नाम: \nखाता संख्या: \nपता: \nदिनांक: '],
+    elec_meter:['विद्युत विभाग अधिकारी','मीटर ठीक कराने हेतु आवेदन','महोदय, मेरा बिजली मीटर खराब हो गया है/रुका हुआ है। कृपया नया मीटर लगाने की कृपा करें।\n\nउपभोक्ता: \nपता: \nदिनांक: '],
+    elec_new:['अधिशासी अभियंता, विद्युत विभाग','नया विद्युत कनेक्शन हेतु आवेदन','महोदय, मुझे अपने घर/दुकान हेतु नया विद्युत कनेक्शन चाहिए। कृपया आगे की प्रक्रिया पूरी करने की कृपा करें।\n\nनाम: \nपता: \nलोड: \nदिनांक: '],
+    sdm_relief:['उप जिलाधिकारी (SDM) महोदय','आपदा राहत हेतु आवेदन','महोदय, बाढ़/आग/प्राकृतिक आपदा से मेरे घर व फसल को भारी नुकसान हुआ है। कृपया मुआवजा/राहत राशि दिलाने की कृपा करें।\n\nनाम: \nग्राम: \nनुकसान विवरण: \nदिनांक: '],
+    sdm_comp:['उप जिलाधिकारी (SDM) महोदय','शिकायत निवारण हेतु आवेदन','महोदय, मेरी समस्या ___ के संबंध में है जिसका समाधान संबंधित विभाग द्वारा नहीं किया गया। कृपया जांच कर उचित आदेश देने की कृपा करें।\n\nनाम: \nपता: \nदिनांक: '],
+    col_comp:['जिलाधिकारी (Collector) महोदय','जनसुनवाई / शिकायत हेतु आवेदन','महोदय, कृपया मेरी शिकायत पर जनसुनवाई में सुनवाई कर संबंधित अधिकारी को आवश्यक निर्देश देने की कृपा करें।\n\nनाम: \nपता: \nसमस्या: \nदिनांक: '],
+    col_scheme:['जिलाधिकारी महोदय','सरकारी योजना का लाभ हेतु आवेदन','महोदय, मैं ___ योजना हेतु पात्र हूँ किंतु अभी तक मुझे लाभ नहीं मिला है। कृपया मेरा आवेदन स्वीकृत कराने की कृपा करें।\n\nनाम: \nग्राम: \nदिनांक: '],
+    bank_kyc:['शाखा प्रबंधक महोदय','बैंक KYC / खाता हेतु आवेदन','महोदय, मेरा बचत खाता संख्या ___ है। कृपया मेरा KYC अपडेट कर नई पासबुक/ATM जारी करने की कृपा करें।\n\nनाम: \nखाता संख्या: \nमोबाइल: \nदिनांक: '],
+    job_apply:['मानव संसाधन प्रबंधक महोदय','नौकरी हेतु आवेदन','महोदय, आपके विज्ञापन के अनुसार मैं पद ___ हेतु आवेदन करना चाहता हूँ। मेरी शैक्षणिक योग्यता ___ है। कृपया मेरे आवेदन पर विचार करने की कृपा करें।\n\nनाम: \nयोग्यता: \nमोबाइल: \nदिनांक: '],
+    pension:['संबंधित अधिकारी / ब्लॉक विकास अधिकारी','पेंशन / राशन कार्ड हेतु आवेदन','महोदय, मुझे वृद्धावस्था पेंशन / राशन कार्ड की आवश्यकता है। कृपया मेरा आवेदन स्वीकार कर लाभ दिलाने की कृपा करें।\n\nनाम: \nउम्र: \nपता: \nदिनांक: ']
   }[v];
-  if(!m)return; aSub.value=m[0];aTo.value=m[1];aBody.value=m[2];
+  if(!T)return;
+  aSub.value=T[1]; aTo.value=T[0]; aBody.value=T[2];
 }
 function appPDF(){
-  const d=document.createElement('div'); d.style.cssText='padding:18px;white-space:pre-wrap;line-height:1.6';
+  const d=document.createElement('div'); d.style.cssText='padding:18px;white-space:pre-wrap;line-height:1.6;font-family:sans-serif';
   d.innerHTML=`<div style="text-align:right">दिनांक: ${new Date().toLocaleDateString('hi-IN')}</div><br><b>सेवा में,</b><br>${aTo.value}<br><br><b>विषय:</b> ${aSub.value}<br><br>${aBody.value}`;
   html2pdf().from(d).save('ONE_LIFE_Application.pdf');
+}
+function shareAppText(){
+  const txt=`सेवा में,\n${aTo.value}\n\nविषय: ${aSub.value}\n\n${aBody.value}`;
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
 }
 
 // FAKE MESSAGE
