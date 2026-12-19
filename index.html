@@ -383,7 +383,7 @@ function callF(i){const n=localStorage['ol_f'+i]; if(!n)return alert('नंब�
 function waF(i){const n=localStorage['ol_f'+i], m=msgSOS(); window.open(n?`https://wa.me/${n}?text=${m}`:`https://wa.me/?text=${m}`,'_blank');}
 function smsF(i){const n=localStorage['ol_f'+i]; if(!n)return alert('नंबर सेव करें'); location.href=`sms:${n}?body=${msgSOS()}`;}
 
-// TRANSLATE - GOOGLE FREE API (FIXED)
+// TRANSLATE - GOOGLE API FIXED
 async function doTr(){
   let t=tin.value.trim(); if(!t)return;
   tout.textContent='⏳ अनुवाद हो रहा है...';
@@ -411,7 +411,7 @@ async function doTr(){
 function copyT(){navigator.clipboard.writeText(tout.textContent);alert('कॉपी हो गया');}
 function speakT(){if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(tout.textContent);u.lang=tt.value;speechSynthesis.speak(u);}}
 
-// IMAGE TO PDF - CANVAS + JSPDF (100% WORKING)
+// IMAGE TO PDF - CANVAS + JSPDF
 let imgs=[];
 function showImg(){
   imgs=[...imgIn.files];
@@ -524,20 +524,45 @@ function loadTpl(){
   if(!T)return;
   aSub.value=T[1]; aTo.value=T[0]; aBody.value=T[2];
 }
-function appPDF(){
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF('p','mm','a4');
-  pdf.setFontSize(12);
-  const date=`दिनांक: ${new Date().toLocaleDateString('hi-IN')}`;
-  pdf.text(date,195,20,{align:'right'});
-  let y=35;
-  pdf.text('सेवा में,',15,y); y+=8;
-  const toLines=pdf.splitTextToSize(aTo.value,180);
-  pdf.text(toLines,15,y); y+=toLines.length*7+5;
-  pdf.text('विषय: '+aSub.value,15,y); y+=10;
-  const bodyLines=pdf.splitTextToSize(aBody.value,180);
-  pdf.text(bodyLines,15,y);
-  pdf.save('ONE_LIFE_Application.pdf');
+
+// APPLICATION PDF FIXED (HTML2CANVAS)
+async function appPDF(){
+  alert('⏳ PDF बन रही है, कृपया रुकें...');
+  const div = document.createElement('div');
+  div.style.cssText = 'width:794px;padding:40px;background:#fff;color:#000;font-family:"Noto Sans Devanagari",Arial,sans-serif;font-size:16px;line-height:1.7;white-space:pre-wrap;';
+  div.innerHTML = `
+    <div style="text-align:right;margin-bottom:20px;">दिनांक: ${new Date().toLocaleDateString('hi-IN')}</div>
+    <div style="margin-bottom:10px;"><b>सेवा में,</b><br>${aTo.value}</div>
+    <div style="margin-bottom:16px;"><b>विषय:</b> ${aSub.value}</div>
+    <div>${aBody.value}</div>
+  `;
+  document.body.appendChild(div);
+  try {
+    const canvas = await html2canvas(div, { scale: 2, useCORS: true });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageW = 210, pageH = 297;
+    const imgW = pageW;
+    const imgH = (canvas.height * imgW) / canvas.width;
+    let position = 0;
+    if(imgH <= pageH){
+      pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
+    } else {
+      let remaining = imgH;
+      while(remaining > 0){
+        pdf.addImage(imgData, 'JPEG', 0, position, imgW, imgH);
+        remaining -= pageH;
+        position -= pageH;
+        if(remaining > 0) pdf.addPage();
+      }
+    }
+    pdf.save('ONE_LIFE_Application.pdf');
+  } catch(e) {
+    alert('❌ PDF बनाने में गलती: ' + e.message);
+  } finally {
+    document.body.removeChild(div);
+  }
 }
 function shareAppText(){
   const txt=`सेवा में,\n${aTo.value}\n\nविषय: ${aSub.value}\n\n${aBody.value}`;
@@ -559,22 +584,32 @@ function drawT(){
 function addTask(){const v=tIn.value.trim(); if(!v)return; tasks.unshift(v);localStorage.ol_tasks=JSON.stringify(tasks);tIn.value='';drawT();}
 function delT(i){tasks.splice(i,1);localStorage.ol_tasks=JSON.stringify(tasks);drawT();}
 
-// WRITER PDF FIXED
-function updW(){
+// WRITER PDF FIXED (HTML2CANVAS)
+async function updW(){
   wpT.textContent=wTitle.value||'ONE LIFE Document';
   wpB.textContent=wBody.value||'यहाँ टेक्स्ट दिखेगा...';
 }
-function dlWPDF(){
-  const title=wTitle.value||'ONE LIFE Document';
-  const body=wBody.value||'';
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF('p','mm','a4');
-  pdf.setFontSize(16);
-  pdf.text(title,105,20,{align:'center'});
-  pdf.setFontSize(12);
-  const lines=pdf.splitTextToSize(body,180);
-  pdf.text(lines,15,35);
-  pdf.save('ONE_LIFE_Doc.pdf');
+async function dlWPDF(){
+  alert('⏳ PDF बन रही है...');
+  const div = document.createElement('div');
+  div.style.cssText = 'width:794px;padding:40px;background:#fff;color:#000;font-family:"Noto Sans Devanagari",Arial,sans-serif;font-size:16px;line-height:1.7;white-space:pre-wrap;';
+  div.innerHTML = `<h2 style="text-align:center;">${wTitle.value||'ONE LIFE Document'}</h2><div>${wBody.value||''}</div>`;
+  document.body.appendChild(div);
+  try {
+    const canvas = await html2canvas(div, { scale: 2, useCORS: true });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pageW = 210, pageH = 297;
+    const imgW = pageW;
+    const imgH = (canvas.height * imgW) / canvas.width;
+    pdf.addImage(imgData, 'JPEG', 0, 0, imgW, imgH);
+    pdf.save('ONE_LIFE_Doc.pdf');
+  } catch(e) {
+    alert('❌ गलती: ' + e.message);
+  } finally {
+    document.body.removeChild(div);
+  }
 }
 
 window.addEventListener('DOMContentLoaded',()=>{loadF();drawFC();drawT();updFM();updW();});
