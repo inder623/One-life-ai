@@ -527,7 +527,7 @@ function loadTpl(){
 
 // APPLICATION PDF FIXED (HTML2CANVAS)
 async function appPDF(){
-  alert('⏳ PDF बन रही है, कृपया रुकें...');
+  
   const div = document.createElement('div');
   div.style.cssText = 'width:794px;padding:40px;background:#fff;color:#000;font-family:"Noto Sans Devanagari",Arial,sans-serif;font-size:16px;line-height:1.7;white-space:pre-wrap;';
   div.innerHTML = `
@@ -590,7 +590,7 @@ async function updW(){
   wpB.textContent=wBody.value||'यहाँ टेक्स्ट दिखेगा...';
 }
 async function dlWPDF(){
-  alert('⏳ PDF बन रही है...');
+  
   const div = document.createElement('div');
   div.style.cssText = 'width:794px;padding:40px;background:#fff;color:#000;font-family:"Noto Sans Devanagari",Arial,sans-serif;font-size:16px;line-height:1.7;white-space:pre-wrap;';
   div.innerHTML = `<h2 style="text-align:center;">${wTitle.value||'ONE LIFE Document'}</h2><div>${wBody.value||''}</div>`;
