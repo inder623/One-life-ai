@@ -383,25 +383,45 @@ function callF(i){const n=localStorage['ol_f'+i]; if(!n)return alert('नंब�
 function waF(i){const n=localStorage['ol_f'+i], m=msgSOS(); window.open(n?`https://wa.me/${n}?text=${m}`:`https://wa.me/?text=${m}`,'_blank');}
 function smsF(i){const n=localStorage['ol_f'+i]; if(!n)return alert('नंबर सेव करें'); location.href=`sms:${n}?body=${msgSOS()}`;}
 
-// TRANSLATE FIXED
+// TRANSLATE FIXED - USING GOOGLE TRANSLATE FREE API
 async function doTr(){
-  let t=tin.value.trim(), o=tout; if(!t)return;
-  o.textContent='⏳ अनुवाद हो रहा है...';
-  let src=ts.value;
-  if(src==='auto'){
-    if(/[\u0900-\u097F]/.test(t)) src='hi';
-    else if(/[\u0600-\u06FF]/.test(t)) src='ur';
-    else src='en';
+  let t = tin.value.trim();
+  if(!t) return;
+  tout.textContent = '⏳ अनुवाद हो रहा है...';
+
+  let src = ts.value;
+  let tgt = tt.value;
+
+  // Auto detect fallback
+  if(src === 'auto'){
+    if(/[\u0900-\u097F]/.test(t)) src = 'hi';
+    else if(/[\u0600-\u06FF]/.test(t)) src = 'ur';
+    else if(/[\u0980-\u09FF]/.test(t)) src = 'bn';
+    else if(/[\u0A00-\u0A7F]/.test(t)) src = 'pa';
+    else src = 'en';
   }
-  try{
-    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(t)}&langpair=${src}|${tt.value}`);
-    const d=await r.json();
-    if(d.responseData && d.responseData.translatedText){
-      o.textContent=d.responseData.translatedText;
+
+  // Agar source aur target same hai to alert
+  if(src === tgt){
+    tout.textContent = '⚠️ स्रोत और लक्ष्य भाषा एक जैसी है, कृपया बदलें।';
+    return;
+  }
+
+  try {
+    // Google Translate free endpoint (client=gtx)
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=${tgt}&dt=t&q=${encodeURIComponent(t)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if(data && data[0]){
+      const translated = data[0].map(item => item[0]).join('');
+      tout.textContent = translated;
     } else {
-      o.textContent='❌ अनुवाद नहीं हो सका';
+      tout.textContent = '❌ अनुवाद नहीं हो सका';
     }
-  }catch(e){o.textContent='❌ नेटवर्क एरर';}
+  } catch(e) {
+    tout.textContent = '❌ नेटवर्क एरर, इंटरनेट चेक करें';
+  }
 }
 function copyT(){navigator.clipboard.writeText(tout.textContent);alert('कॉपी हो गया');}
 function speakT(){if('speechSynthesis'in window){const u=new SpeechSynthesisUtterance(tout.textContent);u.lang=tt.value;speechSynthesis.speak(u);}}
