@@ -574,8 +574,58 @@ function updFM(){
   fmH.textContent=(fmName.value||'Message')+' • अभी';
   fmB.textContent=fmText.value||'मैसेज यहाँ दिखेगा...';
 }
-function dlFM(){html2canvas(fmBox,{scale:2,backgroundColor:'#1e293b'}).then(c=>{const a=document.createElement('a');a.download='fake-message.png';a.href=c.toDataURL();a.click();});}
+// FAKE MESSAGE DOWNLOAD - DIRECT CANVAS (100% WORKING)
+function dlFM() {
+  const name = fmName.value || 'Message';
+  const text = fmText.value || 'मैसेज यहाँ दिखेगा...';
+  
+  const canvas = document.createElement('canvas');
+  const W = 600;
+  const H = 200;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
 
+  // Background
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(0, 0, W, H);
+
+  // Sender + time
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.font = '16px sans-serif';
+  ctx.fillText(name + ' • अभी', 20, 40);
+
+  // Message text (wrap)
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '20px sans-serif';
+  const words = text.split(' ');
+  let line = '';
+  let y = 80;
+  for (let i = 0; i < words.length; i++) {
+    const testLine = line + words[i] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > W - 40 && i > 0) {
+      ctx.fillText(line, 20, y);
+      line = words[i] + ' ';
+      y += 28;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, 20, y);
+
+  // Download
+  canvas.toBlob(function(blob){
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fake-message.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
+}
 // TASK / NOTE
 let tasks=JSON.parse(localStorage.ol_tasks||'[]');
 function drawT(){
