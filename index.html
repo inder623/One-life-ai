@@ -2271,9 +2271,250 @@ window.addEventListener('DOMContentLoaded', () => {
   initAppTemplates();
   renderTasks();
   renderSafetyGuide();
+})
+`<!-- ================= DIRECT VIDEO CALL (RING + ATTEND) ================= -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<div id="dcFloatBtn" onclick="openDirectCallUI()" style="position:fixed;bottom:78px;right:14px;z-index:900;background:#008069;color:#fff;padding:10px 14px;border-radius:50px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.35);cursor:pointer;font-size:.85rem">
+  📹 Direct Call
+</div>
+
+<div id="dcSetupModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9000;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;color:#111;border-radius:16px;padding:18px;width:100%;max-width:380px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:1.1rem;color:#008069">📹 Direct Video Call</b>
+      <span onclick="closeDirectCallUI()" style="font-size:1.4rem;cursor:pointer;padding:0 6px">✖</span>
+    </div>
+    <label style="font-size:.8rem;font-weight:700;color:#555">आपका ID (दूसरों को बताएँ)</label>
+    <input id="myCallId" placeholder="जैसे: inder623" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 8px">
+    <button onclick="saveMyId()" style="width:100%;padding:9px;border:none;border-radius:8px;background:#e2e8f0;font-weight:700;cursor:pointer">💾 मेरा ID सेव करें</button>
+
+    <hr style="margin:14px 0;border:none;border-top:1px solid #eee">
+
+    <label style="font-size:.8rem;font-weight:700;color:#555">किसे कॉल करना है? (दोस्त का ID)</label>
+    <input id="targetCallId" placeholder="दोस्त का ID लिखें" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px 0 10px">
+    <button onclick="startCall()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#008069;color:#fff;font-weight:800;font-size:1rem;cursor:pointer">📞 Video Call करें</button>
+    <div id="callStatus" style="margin-top:8px;font-size:.82rem;color:#555;text-align:center">स्थिति: तैयार</div>
+  </div>
+</div>
+
+<div id="incomingBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center;text-align:center;color:#fff;padding:20px">
+  <div>
+    <div style="font-size:3.2rem">📞</div>
+    <h2 id="incomingText" style="color:#25D366;margin:10px 0">Video Call आ रही है...</h2>
+    <button onclick="acceptCall()" style="margin-top:18px;padding:14px 28px;border:none;border-radius:50px;background:#25D366;color:#fff;font-weight:800;font-size:1.05rem;cursor:pointer">✅ Attend करें</button>
+    <br>
+    <button onclick="rejectCall()" style="margin-top:12px;padding:12px 28px;border:none;border-radius:50px;background:#d93025;color:#fff;font-weight:800;font-size:1rem;cursor:pointer">❌ Reject</button>
+  </div>
+</div>
+
+<div id="activeCallBox" style="display:none;position:fixed;inset:0;background:#000;z-index:9998">
+  <video id="remoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover;background:#000"></video>
+  <video id="localVideo" autoplay muted playsinline style="position:absolute;bottom:85px;right:12px;width:105px;height:155px;border-radius:12px;border:2px solid #25D366;object-fit:cover;background:#111"></video>
+  <div id="callTimer" style="position:absolute;top:16px;left:0;right:0;text-align:center;color:#fff;font-weight:700">कॉल चालू है...</div>
+  <div style="position:absolute;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:14px">
+    <button onclick="endCall()" style="padding:14px 26px;border:none;border-radius:50px;background:#d93025;color:#fff;font-weight:800;font-size:1rem;cursor:pointer">📴 कॉल खत्म करें</button>
+  </div>
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAhIp4xECtPPEdjXTsbzNMf2UWx8xZrAgU",
+  authDomain: "onelife-call.firebaseapp.com",
+  databaseURL: "https://onelife-call-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "onelife-call",
+  storageBucket: "onelife-call.firebasestorage.app",
+  messagingSenderId: "548239721843",
+  appId: "1:548239721843:web:015bde2e5d81d64ae2b106",
+  measurementId: "G-ZPX21XM145"
+};
+
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let pc = null, localStream = null, currentCallRef = null, answerRef = null, currentTargetId = null, incomingData = null, ringInterval = null;
+
+function openDirectCallUI(){ document.getElementById('dcSetupModal').style.display = 'flex'; }
+function closeDirectCallUI(){ document.getElementById('dcSetupModal').style.display = 'none'; }
+
+function saveMyId(){
+  const id = document.getElementById('myCallId').value.trim().replace(/\s+/g,'');
+  if(!id) return alert('ID लिखें');
+  localStorage.ol_call_id = id;
+  alert('आपका ID सेव हो गया: ' + id);
+  listenForCalls();
+}
+
+function startRingtone(){
+  stopRingtone();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  function beep(){
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 880; g.gain.value = 0.18;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    setTimeout(()=>o.stop(), 400);
+  }
+  beep(); ringInterval = setInterval(beep, 1200);
+}
+function stopRingtone(){ if(ringInterval){ clearInterval(ringInterval); ringInterval = null; } }
+
+function listenForCalls(){
+  const myId = (localStorage.ol_call_id || '').trim();
+  if(!myId) return;
+  if(currentCallRef) currentCallRef.off();
+  currentCallRef = db.ref('calls/' + myId);
+  currentCallRef.on('value', snap => {
+    const data = snap.val();
+    if(!data) return;
+    if(data.status === 'ringing' && !pc){
+      incomingData = data;
+      document.getElementById('incomingText').textContent = (data.fromName || data.from) + ' से Video Call आ रही है...';
+      document.getElementById('incomingBox').style.display = 'flex';
+      startRingtone();
+    }
+    if(data.status === 'rejected' || data.status === 'ended'){
+      stopRingtone();
+      document.getElementById('incomingBox').style.display = 'none';
+      if(pc) cleanupCall();
+    }
+  });
+}
+
+function createPeer(){
+  pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  pc.ontrack = e => {
+    const remote = document.getElementById('remoteVideo');
+    if(remote.srcObject !== e.streams[0]) remote.srcObject = e.streams[0];
+  };
+  pc.onicecandidate = e => {
+    if(e.candidate && currentTargetId){
+      db.ref('calls/' + currentTargetId + '/callerIce').push(e.candidate.toJSON());
+    }
+  };
+}
+
+async function startCall(){
+  const myId = document.getElementById('myCallId').value.trim();
+  const target = document.getElementById('targetCallId').value.trim();
+  if(!myId || !target) return alert('अपना और दोस्त का ID दोनों भरें');
+  if(myId === target) return alert('खुद को कॉल नहीं कर सकते');
+  localStorage.ol_call_id = myId;
+  listenForCalls();
+  currentTargetId = target;
+  closeDirectCallUI();
+
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+  }catch(e){ return alert('कैमरा/माइक की अनुमति दें'); }
+
+  document.getElementById('localVideo').srcObject = localStream;
+  document.getElementById('activeCallBox').style.display = 'block';
+  document.getElementById('callTimer').textContent = 'रिंग जा रही है...';
+
+  createPeer();
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  await db.ref('calls/' + target).remove();
+  await db.ref('calls/' + target).set({
+    from: myId, fromName: myId, status: 'ringing',
+    offer: { type: offer.type, sdp: offer.sdp }
+  });
+
+  if(answerRef) answerRef.off();
+  answerRef = db.ref('calls/' + target);
+  answerRef.on('value', async snap => {
+    const d = snap.val();
+    if(!d) return;
+    if(d.status === 'accepted' && d.answer && pc && !pc.currentRemoteDescription){
+      await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+      document.getElementById('callTimer').textContent = 'कॉल कनेक्ट ✅';
+      db.ref('calls/' + target + '/calleeIce').on('child_added', s => {
+        const c = s.val();
+        if(c && pc) pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+      });
+    }
+    if(d.status === 'rejected' || d.status === 'ended'){
+      alert('कॉल खत्म/रिजेक्ट हो गई');
+      cleanupCall();
+    }
+  });
+}
+
+async function acceptCall(){
+  stopRingtone();
+  document.getElementById('incomingBox').style.display = 'none';
+  if(!incomingData) return;
+
+  const myId = document.getElementById('myCallId').value.trim();
+  currentTargetId = incomingData.from;
+
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+  }catch(e){ return alert('कैमरा/माइक की अनुमति दें'); }
+
+  document.getElementById('localVideo').srcObject = localStream;
+  document.getElementById('activeCallBox').style.display = 'block';
+
+  createPeer();
+  pc.onicecandidate = e => {
+    if(e.candidate) db.ref('calls/' + myId + '/calleeIce').push(e.candidate.toJSON());
+  };
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+
+  await pc.setRemoteDescription(new RTCSessionDescription(incomingData.offer));
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+
+  await db.ref('calls/' + myId).update({
+    status: 'accepted',
+    answer: { type: answer.type, sdp: answer.sdp }
+  });
+
+  db.ref('calls/' + myId + '/callerIce').on('child_added', s => {
+    const c = s.val();
+    if(c && pc) pc.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{});
+  });
+}
+
+function rejectCall(){
+  stopRingtone();
+  document.getElementById('incomingBox').style.display = 'none';
+  const myId = document.getElementById('myCallId').value.trim();
+  db.ref('calls/' + myId).update({ status: 'rejected' });
+  setTimeout(()=> db.ref('calls/' + myId).remove(), 2000);
+  incomingData = null;
+}
+
+function endCall(){
+  const myId = document.getElementById('myCallId').value.trim();
+  if(currentTargetId) db.ref('calls/' + currentTargetId).update({ status:'ended' }).catch(()=>{});
+  db.ref('calls/' + myId).update({ status:'ended' }).catch(()=>{});
+  setTimeout(()=>{
+    if(currentTargetId) db.ref('calls/' + currentTargetId).remove();
+    db.ref('calls/' + myId).remove();
+  }, 1500);
+  cleanupCall();
+}
+
+function cleanupCall(){
+  stopRingtone();
+  document.getElementById('activeCallBox').style.display = 'none';
+  document.getElementById('incomingBox').style.display = 'none';
+  if(pc){ pc.close(); pc = null; }
+  if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream = null; }
+  incomingData = null;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.ol_call_id || 'inder623';
+  const inp = document.getElementById('myCallId');
+  if(inp) inp.value = saved;
+  setTimeout(listenForCalls, 1200);
 });
 </script>
 </body>
-</html>
-```
+</html>``
 
